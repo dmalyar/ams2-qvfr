@@ -506,24 +506,19 @@ void BindModel(Rml::Context* ctx) {
         SyncDlssMode(g.ini);  // quad views and stereo have their own DLSS modes
         Changed();
     });
-    c.BindFunc("fps_available", [](Rml::Variant& v) { v = g.s.openxr && g.s.openxrLayer; });
     toggle("fps_enabled", [] { return g.s.fpsHud.enabled; }, [](bool on) { Set("fps_hud", "enabled", on ? "1" : "0"); });
     toggle("fps_details", [] { return g.s.fpsHud.details; }, [](bool on) { Set("fps_hud", "details", on ? "1" : "0"); });
     toggle("fps_hotkey", [] { return g.s.fpsHud.hotkey; }, [](bool on) { Set("fps_hud", "hotkey", on ? "1" : "0"); });
-    auto hudValue = [&](const char* name, float hud::Settings::* field, const char* key, float multiplier, int lo, int hi) {
-        c.BindFunc(name, [field, multiplier](Rml::Variant& v) { v = (int)std::lround(g.s.fpsHud.*field * multiplier); },
-                   [field, key, multiplier, lo, hi](const Rml::Variant& v) {
-                       const int n = std::clamp((int)std::lround(VarFloat(v)), lo, hi);
-                       if (n != (int)std::lround(g.s.fpsHud.*field * multiplier)) Set("fps_hud", key, Num(n / multiplier));
-                   });
-    };
-    hudValue("fps_scale", &hud::Settings::scale, "scale", 100, 50, 200);
-    hudValue("fps_x", &hud::Settings::xDegrees, "horizontal", 1, -30, 30);
-    hudValue("fps_y", &hud::Settings::yDegrees, "vertical", 1, -30, 30);
-    c.BindEventCallback("fps_center", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-        g.ini.Set("fps_hud", "horizontal", "0");
-        g.ini.Set("fps_hud", "vertical", "0");
-        Changed();
+    toggle("fps_gaze_fade", [] { return g.s.fpsHud.gazeFade; },
+           [](bool on) { Set("fps_hud", "gaze_fade", on ? "1" : "0"); });
+    c.BindFunc("fps_scale", [](Rml::Variant& v) { v = (int)std::lround(g.s.fpsHud.scale * 100); },
+               [](const Rml::Variant& v) {
+                   const int n = std::clamp((int)std::lround(VarFloat(v)), 50, 200);
+                   if (n != (int)std::lround(g.s.fpsHud.scale * 100)) Set("fps_hud", "scale", Num(n / 100.0f));
+               });
+    c.BindFunc("fps_position", [](Rml::Variant& v) { v = g.s.fpsHud.position; }, [](const Rml::Variant& v) {
+        const int p = std::clamp(v.Get<int>(), 0, (int)hud::kPositions - 1);
+        if (p != g.s.fpsHud.position) Set("fps_hud", "position", hud::kPositionNames[p]);
     });
     toggle("follow", [] { return g.s.followGaze; }, [](bool on) { Set("quad", "follow_gaze", on ? "1" : "0"); });
     toggle("gaze_hotkey", [] { return g.s.gazeKey != 0; }, [](bool on) { Set("debug", "gaze_key", on ? "0x75" : "0"); });
@@ -534,14 +529,15 @@ void BindModel(Rml::Context* ctx) {
     toggle("debug_keys",
            [] {
                return g.s.overlayKey || g.s.freezeKey || g.s.outerKey || g.s.clonesKey || g.s.shotKey || g.s.cullKey ||
-                      g.s.sunKey || g.s.taaKey || g.s.dlaaKey || g.s.dlaaExpKey;
+                      g.s.taaKey || g.s.dlaaKey || g.s.dlaaExpKey;
            },
            [](bool on) {
                g.ini.Set("dlaa", "key", on ? "0x70" : "0");
                g.ini.Set("dlaa", "exposure_key", on ? "0x7B" : "0");
-               // Right Ctrl + F2 is the DLSS 5 tuning panel ([panel] key, always on): focus TAA history only in the ini.
+               // Right Ctrl + F2 is the DLSS 5 tuning panel ([panel] key) and F3 the performance overlay ([fps_hud]
+               // key), both always on: focus TAA history and sun effects only in the ini.
                g.ini.Set("debug", "taa_views_key", "0");
-               g.ini.Set("debug", "sun_effects_key", on ? "0x72" : "0");
+               g.ini.Set("debug", "sun_effects_key", "0");
                g.ini.Set("debug", "cull_key", on ? "0x73" : "0");
                g.ini.Set("debug", "clones_key", on ? "0x74" : "0");
                g.ini.Set("debug", "freeze_key", on ? "0x76" : "0");

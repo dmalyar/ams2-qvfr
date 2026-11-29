@@ -63,6 +63,8 @@
 //                                     passthrough) on two focus-sized images, bit for bit (nr_bridge_smoke.cpp)
 //   --panel                           without SteamVR and without the proxy DLL: the tuning panel's picture (RmlUi on
 //                                     D3D11), its redraws and the game's state around it (panel_smoke.cpp)
+//   --perf-overlay                    without SteamVR and without the proxy DLL: the performance overlay's picture
+//                                     from synthetic values (perf_overlay_smoke.cpp; QVFR_PERF_BMP=<prefix> saves it)
 //   --xr-gaze-layers                  without SteamVR: which implicit OpenXR layers move below ours (test manifests)
 //   --xr-layer                        without SteamVR: the proxy DLL as an OpenXR API layer between a fake loader and a
 //                                     fake runtime (extension, gaze set in attach and sync, own sync, gaze, 2 sessions)
@@ -114,6 +116,7 @@ int RunNrBridge();   // nr_bridge_smoke.cpp
 int RunSamplers();   // samplers_smoke.cpp
 int RunNgxLog();     // samplers_smoke.cpp
 int RunPanel();      // panel_smoke.cpp
+int RunPerfOverlay();  // perf_overlay_smoke.cpp
 #include "focus_cull.h"
 #include "focus_geometry.h"
 #include "fwd_rec.h"
@@ -2522,6 +2525,7 @@ int main(int argc, char** argv) {
         else if (!strcmp(argv[i], "--ngx-log")) return RunNgxLog();
         else if (!strcmp(argv[i], "--samplers")) samplersTest = true;
         else if (!strcmp(argv[i], "--panel")) return RunPanel();
+        else if (!strcmp(argv[i], "--perf-overlay")) return RunPerfOverlay();
         else if (!strcmp(argv[i], "--mvr-vs")) mvrVsTest = true;
         else if (!strcmp(argv[i], "--ps-patch-dir") && i + 1 < argc) return RunPsPatchDir(argv[i + 1]);
         else if (!strcmp(argv[i], "--mvr-ps")) mvrPsTest = true;

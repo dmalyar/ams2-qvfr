@@ -51,7 +51,7 @@ The settings app is `x64\qvfr\qvfr_config.exe`. It has these pages:
   the time the focus waits when the tracker loses your eyes, and a switch that shows your gaze and the focus edges in
   the game.
 - **Resolution** shows a to-scale preview of the left eye with the pixels the game renders, the presets and every size.
-- **FPS counter** sets up a frame rate counter in the headset, on the OpenXR path.
+- **HUD Overlay** sets up the performance overlay in the headset (right Ctrl + F3, see below).
 - **Status** lists the problems found at the last game start and what the mod detected, such as the headset, the
   runtime and eye tracking.
 - **Files** checks the mod's files, repairs the mod or turns it off.
@@ -136,6 +136,17 @@ on, and turning DLSS off also turns DLSS 5 off.
 - **Cost.** DLSS 5 takes about 4 ms of GPU time per frame on an RTX 5090, with the outer view at half resolution, which
   is the default.
 
+## Performance overlay
+
+Right Ctrl + F3 shows or hides a panel that moves with your head, on both VR APIs. A tile shows the frame rate against
+the headset's refresh rate in green, yellow or red. The full overlay adds the average and the dropped frames since the
+overlay opened, the clock, and a GPU and a CPU column with the frame times and a graph of the last frames, the load,
+the GPU's temperature and clock (NVIDIA), video memory, memory and the processor's cores, and the cost of DLSS and
+DLSS 5 when they are on; the minimal one shows the frame rate and the GPU and CPU frame times, each with a dot in the
+colour of its share of the frame budget. With eye tracking it fades while
+you look elsewhere. The **HUD Overlay** page of the settings app shows it from the start, picks the full or minimal
+overlay and its place (bottom, top, left or right), turns the fade on or off and sets its size.
+
 ## Requirements
 
 - Automobilista 2 on Steam, in VR with DirectX 11, on 64-bit Windows 10 or 11.
@@ -176,8 +187,6 @@ Turn these options on in the **Debug** section of the **Settings** page:
   in red where the blend starts and in green where the image is fully sharp.
 - **Debug hotkeys.** With them on, these keys work with right Ctrl while you drive:
   - F1 switches between DLSS and the game's TAA.
-  - F3 switches the focus between its own sun effects and those of the outer view. The sun effects are crepuscular
-    rays and lens flares.
   - F4 turns focus culling on or off.
   - F5 turns clones on or off.
   - F7 freezes the gaze.
@@ -185,6 +194,9 @@ Turn these options on in the **Debug** section of the **Settings** page:
   - F10 saves a screenshot of the views.
   - F11 switches between quad views and the outer view alone.
   - F12 steps through the DLSS exposures.
+
+  F2 (the tuning panel) and F3 (the performance overlay) work without them. The switch between the focus's own sun
+  effects and those of the outer view has a hotkey only in `qvfr.ini` (`[debug] sun_effects_key`).
 
 ### Issue reporting
 
