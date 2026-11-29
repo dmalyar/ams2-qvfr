@@ -34,7 +34,7 @@ bool Scene(const XrFrameEndInfo* info) {
 // budget.
 constexpr COLORREF kBg = RGB(27, 27, 27), kBar = RGB(74, 74, 74), kGraphBg = RGB(17, 17, 17);
 constexpr COLORREF kGraphEdge = RGB(44, 44, 44), kWhite = RGB(255, 255, 255), kHeadLabel = RGB(208, 210, 216);
-constexpr COLORREF kHeadUnit = RGB(185, 188, 196), kLabel = RGB(163, 167, 176), kUnit = RGB(127, 131, 144);
+constexpr COLORREF kLabel = RGB(163, 167, 176), kUnit = RGB(127, 131, 144);
 constexpr COLORREF kSecond = RGB(196, 199, 206), kBudget = RGB(226, 35, 26), kBorder = RGB(96, 96, 96);
 constexpr COLORREF kGood = RGB(47, 217, 79), kWarn = RGB(255, 204, 51), kBad = kBudget;
 constexpr COLORREF kOverBudget = RGB(44, 19, 18);  // the graph's zone above the budget: the red at 13% on kGraphBg
@@ -294,7 +294,8 @@ void Capsule(Canvas& c, int x, int w, int top, int bottom, COLORREF color) {
 }
 
 // The last frames, newest on the right: one capsule per frame; the zone above the budget is tinted red.
-void Graph(Canvas& c, int x, int y, const std::vector<perf::Sample>& frames, float perf::Sample::* field, double budget) {
+void Graph(Canvas& c, int x, int y, const std::vector<perf::Sample>& frames, float perf::Sample::* field,
+           double budget) {
     c.Fill(x, y, kColW, kGraphH, kGraphEdge);
     c.Fill(x + 1, y + 1, kColW - 2, kGraphH - 2, kGraphBg);
     const int bottom = y + kGraphH - 2, h = kGraphH - 4;
@@ -651,7 +652,10 @@ bool Overlay::Prepare(const XrFrameEndInfo* input, XrFrameEndInfo& output, XrCom
     output = *input;  // preserve displayTime, environmentBlendMode and the entire next chain
     output.layerCount = (uint32_t)layers.size();
     output.layers = layers.data();
-    if (!logged_) { Log("Performance overlay: first OpenXR quad submitted (scene layers %u)", input->layerCount); logged_ = true; }
+    if (!logged_) {
+        Log("Performance overlay: first OpenXR quad submitted (scene layers %u)", input->layerCount);
+        logged_ = true;
+    }
     return true;
 }
 

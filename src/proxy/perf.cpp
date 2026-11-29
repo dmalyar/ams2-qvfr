@@ -161,7 +161,8 @@ class Counters {
             Log("Performance overlay: no Windows performance counters; no processor load and video memory");
             return false;
         }
-        if (PdhAddEnglishCounterW(query_, L"\\Processor(*)\\% Processor Time", 0, &cpu_) != ERROR_SUCCESS) cpu_ = nullptr;
+        if (PdhAddEnglishCounterW(query_, L"\\Processor(*)\\% Processor Time", 0, &cpu_) != ERROR_SUCCESS)
+            cpu_ = nullptr;
         if (PdhAddEnglishCounterW(query_, L"\\GPU Adapter Memory(*)\\Dedicated Usage", 0, &vram_) != ERROR_SUCCESS)
             vram_ = nullptr;
         Log("Performance overlay: Windows counters: processor %s, video memory %s", cpu_ ? "yes" : "no",
@@ -258,7 +259,8 @@ class System {
         NV_GPU_CLOCK_FREQUENCIES c{};
         c.version = NV_GPU_CLOCK_FREQUENCIES_VER;
         c.ClockType = NV_GPU_CLOCK_FREQUENCIES_CURRENT_FREQ;
-        if (NvAPI_GPU_GetAllClockFrequencies(gpu_, &c) == NVAPI_OK && c.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].bIsPresent)
+        if (NvAPI_GPU_GetAllClockFrequencies(gpu_, &c) == NVAPI_OK &&
+            c.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].bIsPresent)
             v.gpuClockMhz = (int)(c.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].frequency / 1000);
     }
 

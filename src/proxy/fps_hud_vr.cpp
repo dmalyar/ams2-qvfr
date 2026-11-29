@@ -69,7 +69,8 @@ bool EnsureTexture(ID3D11DeviceContext* ctx) {
     const HRESULT hr = dev ? dev->CreateTexture2D(&d, nullptr, &g.tex) : E_FAIL;
     if (dev) dev->Release();
     if (FAILED(hr)) {
-        Log("Performance overlay: texture failed (0x%08lX); the IVROverlay way is off for the session", (unsigned long)hr);
+        Log("Performance overlay: texture failed (0x%08lX); the IVROverlay way is off for the session",
+            (unsigned long)hr);
         g.failed = true;
         return false;
     }

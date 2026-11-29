@@ -18,7 +18,9 @@
 namespace {
 
 // RGBA8 as Render returns it.
-uint32_t Rgba(int r, int g, int b) { return (qvfr::hud::kAlpha << 24) | ((uint32_t)b << 16) | ((uint32_t)g << 8) | (uint32_t)r; }
+uint32_t Rgba(int r, int g, int b) {
+    return (qvfr::hud::kAlpha << 24) | ((uint32_t)b << 16) | ((uint32_t)g << 8) | (uint32_t)r;
+}
 
 size_t Count(const std::vector<uint32_t>& px, uint32_t rgba) {
     size_t n = 0;
