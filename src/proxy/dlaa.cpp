@@ -1781,13 +1781,17 @@ bool Replace(ID3D11DeviceContext* c, UINT n) {
     if (!Wanted()) {
 #ifdef QVFR_HAVE_DLSS
         // DLSS stopped earlier in this frame: a group already in its scene set still ends the scene phase at its TAA
-        // draw, so the game's TAA and the passes after it get the textures of the view size.
-        if (g_sr && clones::SceneIn()) {
+        // draw, so the game's TAA and the passes after it get the textures of the view size. Clones learning while the
+        // game's TAA runs (the hotkey) learn the scene phase's end at that draw too; without it every texture written
+        // after TAA joins the scene set, and once DLSS runs again outer L draws its eye's image into a render-size clone.
+        if (g_sr) {
             bool taa = false;
             Protect("draw", [&] { taa = BoundIsTaa(c); });
-            if (taa) {
+            if (taa && clones::SceneIn()) {
                 clones::SceneEnd(c);
                 g_fallbacks.fetch_add(1, std::memory_order_relaxed);
+            } else if (taa) {
+                clones::MarkTaa(c);
             }
         }
 #endif
