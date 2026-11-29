@@ -322,18 +322,12 @@ struct Config {
     // Texture mip bias while DLSS runs (samplers.h), live: log2(view's render scale) - 1 + offset over the game's.
     bool dlaaMipBias = true;
     float dlaaMipBiasOffset = 0.0f;
-    // DLSS exposure: auto dims the lights (dlaa-plan D4, tests 3-5); a fixed 0.002 keeps them (the game's TAA also
-    // scales its color by 0.002).
-    bool dlaaAutoExposure = false;    // DLSS auto exposure (0 = dlaaExposure)
-    float dlaaExposure = 0.002f;      // with auto exposure off: fixed DLSS exposure (0 = DLSS default 1)
-    float dlaaExposureScale = 1.0f;   // DLSS exposure scale (multiplies the auto or fixed exposure)
+    float dlaaExposureScale = 1.0f;   // scale of DLSS's auto exposure (below 1 keeps more of the lights' brightness)
     float dlaaBiasMask = 0.0f;        // DLSS bias-current-color mask value on the displays (stencil 0x88; 0 = no mask;
                                       // diagnostic: DLSS 310.9 preset K ignores it)
     bool dlaaSkipLocks = true;        // skip the engine's TAA locks pass while DLAA replaces the resolve
     int dlaaKeyMod = VK_RCONTROL;     // DLAA <-> the game's TAA (A/B comparison)
     int dlaaKey = 0;                  // testers: VK_F1 (F4 is focus culling in quad mode)
-    int dlaaExpKeyMod = VK_RCONTROL;  // DLSS exposure steps (testers, dlaa.cpp kExpSteps)
-    int dlaaExpKey = 0;               // testers: VK_F12
     // Pixels DLSS must not keep in its history (it smears changing digits, dlaa-plan D4 tests 2-7): 0 nothing, 1 displays
     // and mirrors (stencil 0x88xx), 2 also the rest of the player's car (0x80xx). They take the current frame alone in
     // the displays pass after DLSS (dlaa.cpp DisplaysNow); with DLAA and display_pass=0 the game's TAA instead.
@@ -390,7 +384,7 @@ struct Config {
     // looks as without the outer (the model judges the light of its whole input), for about 1 ms more; shared (default)
     // puts them with the focus images.
     bool nrOuterSeparate = false;
-    // Into the model: DLAA's HDR color * input_scale (0.002 = DLAA's exposure), tonemap 0 none, 1 Reinhard,
+    // Into the model: DLAA's HDR color * input_scale (0.002 = the scale the game's TAA gives its color), tonemap 0 none, 1 Reinhard,
     // 2 Reinhard and 2.2 gamma (a display-like image); undone after the model.
     float nrInputScale = 0.002f;
     int nrTonemap = 2;

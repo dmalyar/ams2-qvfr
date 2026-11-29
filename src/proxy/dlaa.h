@@ -44,11 +44,6 @@ void SetPresetSwitch(int which, int preset);
 // frame start.
 int GetGameTaaSwitch();
 void SetGameTaaSwitch(int on);
-// Benchmark sequence switch dlss_exposure: the exposure hotkey's step, 0 = the ini's, 1 auto, 2 0.005, 3 0.002,
-// 4 0.001.
-constexpr int kExposureSteps = 5;
-int GetExposureSwitch();
-void SetExposureSwitch(int step);
 // Benchmark sequence switch dlss_jitter: the jitter sequence while DLSS runs (jitter_seq.h: 0 the game's, 1 full range
 // with the game's 8 phases, 2 full range with NVIDIA's phase count); -1 = [dlaa] jitter. Latched per engine frame.
 int GetJitterSwitch();

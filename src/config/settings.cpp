@@ -121,8 +121,6 @@ Settings Read(const IniFile& ini) {
     s.dlssPreset = PresetOf(ini, "preset", "k");
     s.dlssOuterPreset = PresetOf(ini, "outer_preset", "f");
     s.dlssFocusPreset = PresetOf(ini, "focus_preset", s.dlssPreset);
-    s.dlaaAutoExposure = ParseInt(ini.GetOr("dlaa", "auto_exposure", ""), 0) != 0;
-    s.dlaaExposure = ParseFloat(ini.GetOr("dlaa", "exposure", ""), 0.002f);
     // [nr], with the proxy's defaults and ranges (common.cpp).
     const std::string nr = ini.GetOr("nr", "mode", "off");
     s.nr = nr == "final" || nr == "focus";
@@ -149,7 +147,6 @@ Settings Read(const IniFile& ini) {
     s.taaKey = ParseInt(ini.GetOr("debug", "taa_views_key", ""), 0);
     s.shotKey = ParseInt(ini.GetOr("quad", "shot_key", ""), 0);
     s.dlaaKey = ParseInt(ini.GetOr("dlaa", "key", ""), 0);
-    s.dlaaExpKey = ParseInt(ini.GetOr("dlaa", "exposure_key", ""), 0);
     return s;
 }
 
