@@ -18,19 +18,25 @@ namespace {
 
 std::atomic<bool> g_open{false};
 std::atomic<int> g_modVk{0}, g_keyDik{0};
+std::atomic<int> g_overlayModVk{0}, g_overlayKeyDik{0};  // the performance overlay's hotkey
 std::once_flag g_once;
 bool g_started = false;
 
 constexpr int kNav[] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_RETURN, DIK_NUMPADENTER, DIK_ESCAPE};
 
-bool ModDown() {
-    const int m = g_modVk.load();
-    return !m || (GetAsyncKeyState(m) & 0x8000);
+bool Down(int vk) { return !vk || (GetAsyncKeyState(vk) & 0x8000); }
+bool ModDown() { return Down(g_modVk.load()); }
+
+// VK -> scan code -> DIK (extended keys have 0x80 in the DIK code).
+int Dik(int vk) {
+    const UINT sc = vk ? MapVirtualKeyW((UINT)vk, MAPVK_VK_TO_VSC_EX) : 0;
+    return sc ? (int)((sc & 0x7F) | ((sc & 0xFF00) ? 0x80 : 0)) : 0;
 }
 
 // The panel wants this key now (at its press).
 bool Wanted(int dik) {
     if (dik == g_keyDik.load() && ModDown()) return true;
+    if (dik == g_overlayKeyDik.load() && Down(g_overlayModVk.load())) return true;
     if (!g_open.load()) return false;
     for (int k : kNav)
         if (k == dik) return true;
@@ -38,7 +44,7 @@ bool Wanted(int dik) {
 }
 
 bool Candidate(int dik) {
-    if (dik == g_keyDik.load()) return true;
+    if (dik == g_keyDik.load() || dik == g_overlayKeyDik.load()) return true;
     for (int k : kNav)
         if (k == dik) return true;
     return false;
@@ -218,9 +224,13 @@ void SetOpen(bool open) { g_open = open; }
 
 void SetHotkey(int modVk, int keyVk) {
     g_modVk = modVk;
-    // VK -> scan code -> DIK (extended keys have 0x80 in the DIK code).
-    const UINT sc = keyVk ? MapVirtualKeyW((UINT)keyVk, MAPVK_VK_TO_VSC_EX) : 0;
-    g_keyDik = sc ? (int)((sc & 0x7F) | ((sc & 0xFF00) ? 0x80 : 0)) : 0;
+    g_keyDik = Dik(keyVk);
+}
+
+void SetOverlayHotkey(int modVk, int keyVk) {
+    if (g_overlayModVk.load() == modVk && g_overlayKeyDik.load() == Dik(keyVk)) return;
+    g_overlayModVk = modVk;
+    g_overlayKeyDik = Dik(keyVk);
 }
 
 }  // namespace qvfr::panelinput

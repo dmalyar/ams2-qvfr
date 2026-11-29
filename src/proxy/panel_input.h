@@ -14,5 +14,7 @@ bool Start();
 // The panel's state for the hooks (any thread).
 void SetOpen(bool open);
 void SetHotkey(int modVk, int keyVk);
+// The performance overlay's hotkey (fps_hud.h): its key also stays away from the game while its modifier is held.
+void SetOverlayHotkey(int modVk, int keyVk);
 
 }  // namespace qvfr::panelinput

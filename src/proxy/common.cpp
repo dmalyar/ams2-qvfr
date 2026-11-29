@@ -289,9 +289,11 @@ Config ReadConfig(const fs::path& ini) {
     c.fpsHud.enabled = IniInt(ini, L"fps_hud", L"enabled", 0) != 0;
     c.fpsHud.details = IniInt(ini, L"fps_hud", L"details", 1) != 0;
     c.fpsHud.hotkey = IniInt(ini, L"fps_hud", L"hotkey", 1) != 0;
+    c.fpsHud.modifier = IniInt(ini, L"fps_hud", L"modifier", c.fpsHud.modifier);
+    c.fpsHud.key = IniInt(ini, L"fps_hud", L"key", c.fpsHud.key);
     c.fpsHud.scale = IniFloat(ini, L"fps_hud", L"scale", 1);
-    c.fpsHud.xDegrees = IniFloat(ini, L"fps_hud", L"horizontal", -18);
-    c.fpsHud.yDegrees = IniFloat(ini, L"fps_hud", L"vertical", 12);
+    c.fpsHud.position = hud::PositionOf(IniString(ini, L"fps_hud", L"position", L"bottom").c_str());
+    c.fpsHud.gazeFade = IniInt(ini, L"fps_hud", L"gaze_fade", 0) != 0;
     c.fpsHud = hud::Sanitize(c.fpsHud);
     c.wrap = IniInt(ini, L"proxy", L"wrap", 1) != 0;
     c.firstCalls = IniInt(ini, L"log", L"first_calls", c.firstCalls);
