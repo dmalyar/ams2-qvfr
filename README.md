@@ -104,15 +104,14 @@ file, `nvngx_dlss.dll`, comes with the mod in `x64\qvfr\`.
   mode for the whole image. If the game started with an upscaling mode, a new mode applies while you drive, with a short
   hitch. If the game started in DLAA, the first upscaling mode needs a game restart.
 - **Preset.** DLSS has four models, J, K, L and M. You choose one for the focus and one for the outer view.
-- **Exposure.** `[dlaa] auto_exposure` and `exposure` in `qvfr.ini` set it. A fixed exposure, 0.002 by default, keeps
-  the brightness of lights and reflections. With auto exposure, DLSS measures the exposure itself and dims lights and
-  reflections, most at night. Lower fixed values keep brighter highlights.
+- **Exposure.** DLSS measures the exposure itself, which keeps moving cars free of trails at night. With preset K, lights
+  and glowing parts of the cockpit look a little dimmer; preset L keeps them brighter. `[dlaa] exposure_scale` in
+  `qvfr.ini` scales the exposure, and values below 1 keep more of the lights' brightness.
 - **Displays and mirrors.** Dashboard displays and mirrors take the current frame instead of DLSS, because DLSS leaves
   trails behind changing digits. `[dlaa] cockpit_taa` in `qvfr.ini` sets where this applies. The default, 1, covers the
   displays and mirrors, 0 uses DLSS everywhere, and 2 also covers the rest of your car. `[dlaa] display_pass=0` gives
   the displays and mirrors the game's TAA instead.
-- **Hotkeys.** With **Debug hotkeys** on, right Ctrl + F1 switches between DLSS and the game's TAA while you drive. Right
-  Ctrl + F12 steps through the exposures.
+- **Hotkeys.** With **Debug hotkeys** on, right Ctrl + F1 switches between DLSS and the game's TAA while you drive.
 - The **Status** page shows whether DLSS ran at the last game start, and if not, why.
 
 ## NVIDIA DLSS 5 (alpha)
@@ -184,7 +183,6 @@ Turn these options on in the **Debug** section of the **Settings** page:
   - F8 turns the gaze ring and the focus edges on or off.
   - F10 saves a screenshot of the views.
   - F11 switches between quad views and the outer view alone.
-  - F12 steps through the DLSS exposures.
 
 ### Issue reporting
 

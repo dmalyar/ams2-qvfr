@@ -534,11 +534,10 @@ void BindModel(Rml::Context* ctx) {
     toggle("debug_keys",
            [] {
                return g.s.overlayKey || g.s.freezeKey || g.s.outerKey || g.s.clonesKey || g.s.shotKey || g.s.cullKey ||
-                      g.s.sunKey || g.s.taaKey || g.s.dlaaKey || g.s.dlaaExpKey;
+                      g.s.sunKey || g.s.taaKey || g.s.dlaaKey;
            },
            [](bool on) {
                g.ini.Set("dlaa", "key", on ? "0x70" : "0");
-               g.ini.Set("dlaa", "exposure_key", on ? "0x7B" : "0");
                // Right Ctrl + F2 is the DLSS 5 tuning panel ([panel] key, always on): focus TAA history only in the ini.
                g.ini.Set("debug", "taa_views_key", "0");
                g.ini.Set("debug", "sun_effects_key", on ? "0x72" : "0");
@@ -652,7 +651,6 @@ void BindModel(Rml::Context* ctx) {
     c.BindFunc("nr_outer_separate", [](Rml::Variant& v) { v = g.s.nrOuterSeparate; }, [](const Rml::Variant& v) {
         if (v.Get<bool>() != g.s.nrOuterSeparate) Set("nr", "outer_atlas", v.Get<bool>() ? "separate" : "shared");
     });
-    // The DLSS exposure ([dlaa] auto_exposure, exposure) is not in the GUI (decision 2026-11-11): only the ini.
     c.BindFunc("dlss_dll", [](Rml::Variant& v) { v = g.files.dlss; });
     // From the newest log's Detected block: the game's anti-aliasing options at that start.
     auto detected = [](const char* key) -> std::string {

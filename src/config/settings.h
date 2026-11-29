@@ -40,8 +40,6 @@ struct Settings {
     // f, j, k, l, m (no key: k as the proxy; "default" reads as k, NVIDIA's DLAA default). Live. Without its key the
     // outer one is f and the focus one follows dlssPreset.
     std::string dlssPreset = "k", dlssOuterPreset = "f", dlssFocusPreset = "k";
-    bool dlaaAutoExposure = false;
-    float dlaaExposure = 0.002f;     // fixed DLSS exposure with auto off
     // [nr] (dlaa-plan D7): DLSS 5 neural rendering on the finished image; runs on DLSS's motion vectors and depth, so
     // it needs DLSS on. All live. The same options as the tuning panel in the headset (proxy panel.cpp).
     bool nr = false;                 // mode=final (or the older focus)
@@ -56,7 +54,7 @@ struct Settings {
     bool csvAlways = false;
     int benchKey = 0;
     int overlayKey = 0, freezeKey = 0, outerKey = 0, clonesKey = 0, shotKey = 0, cullKey = 0, sunKey = 0,
-        taaKey = 0, dlaaKey = 0, dlaaExpKey = 0;
+        taaKey = 0, dlaaKey = 0;
 
     bool Custom() const { return givenPeripheral || givenFocusX || givenFocusY || givenFixedX || givenFixedY; }
 };

@@ -56,8 +56,8 @@ int RunSelfTest(const fs::path& dir) {
           "default ini: balanced values");
     Expect(s.gazeKey == 0x75 && s.benchKey == 0 && s.outerKey == 0 && s.warningBox, "default ini: player hotkeys");
     Expect(!s.dlss && !s.dlssUpscale && s.dlssPreset == "k" && s.dlssOuterPreset == "f" && s.dlssFocusPreset == "k" &&
-               !s.dlaaAutoExposure && Near(s.dlaaExposure, 0.002f) && s.dlaaKey == 0 && s.dlaaExpKey == 0,
-           "default ini: DLSS off, preset K, the periphery F, fixed exposure 0.002, no DLSS hotkeys");
+               s.dlaaKey == 0 && ini.GetOr("dlaa", "auto_exposure", "") == "" && ini.GetOr("dlaa", "exposure", "") == "",
+           "default ini: DLSS off, preset K, the periphery F, no fixed exposure, no DLSS hotkeys");
     Expect(s.mvr, "default ini: NVIDIA Multi-View Rendering on");
     {
         IniFile d = ini;

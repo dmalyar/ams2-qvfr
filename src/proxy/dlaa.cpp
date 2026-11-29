@@ -75,7 +75,6 @@ std::atomic<uint64_t> g_viewEvals[kViews];
 uint64_t g_lastViewEvals[kViews] = {};
 bool g_viewLogged[kViews] = {};  // first DLSS evaluation of the view logged
 bool g_keyDown = false;
-bool g_expKeyDown = false;
 bool g_sr = false;  // DLSS SR: [dlaa] mode=dlss (sr.h in stereo, S2 in quad views)
 // Displays/cockpit from the game's TAA (ini, read live); not with DLSS SR (the game's TAA would run at the render size)
 // and not with [dlaa] display_pass (the displays pass takes these pixels).
@@ -105,29 +104,6 @@ const char* CockpitText(int mode) {
     return mode == 0 ? "nothing" : mode == 1 ? "displays and mirrors" : "displays, mirrors and the player's car";
 }
 thread_local bool t_after = false;  // the forwarded draw is the game's TAA resolve: DLSS and the cockpit after it
-// Exposure hotkey ([dlaa] exposure_key): step 0 = the ini settings, then DLSS auto exposure scaled down and fixed
-// exposures (dlaa-plan D4, test 4: the lower the exposure, the less DLSS dims the lights).
-struct ExpStep {
-    bool autoExp;
-    float value;  // fixed exposure (auto off) or scale (auto on)
-};
-constexpr ExpStep kExpSteps[] = {{false, 0}, {true, 1.0f}, {false, 0.005f}, {false, 0.002f}, {false, 0.001f}};
-constexpr int kExpStepCount = (int)(sizeof(kExpSteps) / sizeof(kExpSteps[0]));
-std::atomic<int> g_expStep{0};
-bool AutoExposureNow() {
-    const int s = g_expStep.load();
-    return s == 0 ? Cfg().dlaaAutoExposure : kExpSteps[s].autoExp;
-}
-float ExposureNow() {  // fixed exposure, 0 = none (DLSS auto exposure or its default 1)
-    const int s = g_expStep.load();
-    if (s == 0) return Cfg().dlaaAutoExposure ? 0.0f : Cfg().dlaaExposure;
-    return kExpSteps[s].autoExp ? 0.0f : kExpSteps[s].value;
-}
-float ExposureScaleNow() {
-    const int s = g_expStep.load();
-    if (s == 0) return Cfg().dlaaExposureScale;
-    return kExpSteps[s].autoExp ? kExpSteps[s].value : 1.0f;
-}
 // Benchmark sequence switches: the preset of all views, of outer's, of focus's; -1 = not set.
 std::atomic<int> g_presetSwitch[3] = {-1, -1, -1};
 // The preset of a view (kViewName): a benchmark switch, else the ini's for that kind of view.
@@ -145,18 +121,11 @@ std::string PresetName(int p) {
 }
 std::string ExposureText() {
     char buf[128];
-    const float e = ExposureNow(), k = ExposureScaleNow();
     const int outer = PresetFor(1), focus = PresetFor(3);
     const std::string names = Cfg().quadMode == QuadMode::Off ? PresetName(PresetFor(0))
                               : outer == focus               ? PresetName(outer)
                                                              : "outer " + PresetName(outer) + ", focus " + PresetName(focus);
-    const char* preset = names.c_str();
-    if (AutoExposureNow())
-        snprintf(buf, sizeof(buf), "exposure auto x %g, preset %s", k, preset);
-    else if (e > 0)
-        snprintf(buf, sizeof(buf), "exposure %g x %g, preset %s", e, k, preset);
-    else
-        snprintf(buf, sizeof(buf), "exposure 1 (DLSS default) x %g, preset %s", k, preset);
+    snprintf(buf, sizeof(buf), "exposure auto x %g, preset %s", Cfg().dlaaExposureScale, names.c_str());
     return buf;
 }
 std::atomic<uint64_t> g_frame{0};
@@ -329,7 +298,7 @@ std::atomic<int> g_ngxPresetLines{0};
 std::atomic<const char*> g_ngxMode{nullptr};
 std::atomic<int> g_ngxView{-1};
 bool g_formatsLogged[kViews] = {};
-// Bias-current-color mask (shaders/dlaa.hlsl) and the fixed exposure texture ([dlaa] bias_mask, exposure).
+// Bias-current-color mask (shaders/dlaa.hlsl, [dlaa] bias_mask).
 ID3D11ComputeShader* g_maskCs = nullptr;
 ID3D11ComputeShader* g_cockpitCs = nullptr;
 ID3D11Buffer* g_cockpitCb = nullptr;
@@ -355,9 +324,7 @@ struct StencilView {
     ID3D11ShaderResourceView* srv = nullptr;
 };
 std::vector<StencilView> g_stencilViews;
-ID3D11Texture2D* g_expTex = nullptr;
-float g_expValue = -1;
-uint64_t g_maskEvals = 0, g_expEvals = 0;
+uint64_t g_maskEvals = 0;
 
 void NVSDK_CONV NgxLog(const char* message, NVSDK_NGX_Logging_Level, NVSDK_NGX_Feature) {
     if (!message) return;
@@ -411,8 +378,6 @@ void DropNgxLocked() {
     SafeRelease(g_dispCs);
     SafeRelease(g_dispCb);
     g_dispFailed = false;
-    SafeRelease(g_expTex);
-    g_expValue = -1;
     DropCarry();
     if (g_params) NVSDK_NGX_D3D11_DestroyParameters(g_params);
     g_params = nullptr;
@@ -647,29 +612,6 @@ bool EnsureMaskShader() {
     g_maskCbValue = -1;
     g_maskCbBits = 0;
     return true;
-}
-
-// A 1 x 1 R32_FLOAT texture with the fixed DLSS exposure ([dlaa] exposure with auto_exposure=0).
-ID3D11Texture2D* ExposureTexture(ID3D11DeviceContext* c, float value) {
-    if (!g_expTex) {
-        D3D11_TEXTURE2D_DESC d{};
-        d.Width = d.Height = d.MipLevels = d.ArraySize = 1;
-        d.Format = DXGI_FORMAT_R32_FLOAT;
-        d.SampleDesc.Count = 1;
-        d.Usage = D3D11_USAGE_DEFAULT;
-        d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-        if (FAILED(g_dev->CreateTexture2D(&d, nullptr, &g_expTex))) {
-            g_expTex = nullptr;
-            return nullptr;
-        }
-        g_expValue = -1;
-    }
-    if (value != g_expValue) {
-        c->UpdateSubresource(g_expTex, 0, nullptr, &value, sizeof(float), 0);
-        g_expValue = value;
-        Log("DLAA: fixed DLSS exposure %.5f", value);
-    }
-    return g_expTex;
 }
 
 ID3D11Texture2D* TexOf(ID3D11View* v) {
@@ -1284,9 +1226,11 @@ const char* QualityName(NVSDK_NGX_PerfQuality_Value q) {
 
 Feature* FeatureFor(ID3D11DeviceContext* c, int view, uintptr_t key, UINT w, UINT h, UINT ow, UINT oh) {
     const Config& cfg = Cfg();
-    int flags = NVSDK_NGX_DLSS_Feature_Flags_IsHDR | NVSDK_NGX_DLSS_Feature_Flags_MVLowRes;
+    // DLSS measures the exposure itself (preset L always does): a fixed one does not follow the light, and in a dark
+    // scene DLSS then keeps stale history in dark detail (ghosting behind cars).
+    int flags = NVSDK_NGX_DLSS_Feature_Flags_IsHDR | NVSDK_NGX_DLSS_Feature_Flags_MVLowRes |
+                NVSDK_NGX_DLSS_Feature_Flags_AutoExposure;
     if (cfg.dlaaMvJittered) flags |= NVSDK_NGX_DLSS_Feature_Flags_MVJittered;
-    if (AutoExposureNow()) flags |= NVSDK_NGX_DLSS_Feature_Flags_AutoExposure;
     const int preset = PresetFor(view);
     // Features of this view that another one replaced and that have not run for a while go (VRAM).
     const uint64_t frame = g_frame.load();
@@ -1604,8 +1548,6 @@ int Evaluate(ID3D11DeviceContext* c, bool afterDraw, bool countEarly = false) {
                 Log("DLAA: bias mask %.2f on stencil class 0x%02X (%s)", maskValue, maskBits, MaskBitsText(maskBits));
             }
         }
-        ID3D11Texture2D* expTex =
-            ExposureNow() > 0 ? ExposureTexture(c, ExposureNow()) : nullptr;
         // Cockpit from the game's TAA: its result (now in the target) is copied aside before DLSS overwrites anything.
         ID3D11ShaderResourceView* taaSrv = nullptr;
         ID3D11UnorderedAccessView* outUav = nullptr;
@@ -1695,7 +1637,6 @@ int Evaluate(ID3D11DeviceContext* c, bool afterDraw, bool countEarly = false) {
                 c->CSSetShader(nullptr, nullptr, 0);
                 ++g_maskEvals;
             }
-            if (expTex) ++g_expEvals;
             NVSDK_NGX_D3D11_DLSS_Eval_Params e{};
             e.Feature.pInColor = in[1];
             e.Feature.pInOutput = out;
@@ -1710,9 +1651,8 @@ int Evaluate(ID3D11DeviceContext* c, bool afterDraw, bool countEarly = false) {
             e.InMVScaleX = -(float)iw;
             e.InMVScaleY = -(float)ih;
             e.InPreExposure = 1.0f;
-            e.InExposureScale = ExposureScaleNow();
+            e.InExposureScale = Cfg().dlaaExposureScale;
             e.pInBiasCurrentColorMask = mask;
-            e.pInExposureTexture = expTex;
             ViewSpanBegin(gpu::DlssEvalOuterL, view);
             r = NGX_D3D11_EVALUATE_DLSS_EXT(c, f->handle, g_params, &e);
             ViewSpanEnd(gpu::DlssEvalOuterL, view);
@@ -2198,10 +2138,6 @@ void OnFrameStart() {
             if (on) ResetAllLocked();
 #endif
         }
-        if (Pressed(c.dlaaExpKeyMod, c.dlaaExpKey, g_expKeyDown)) {
-            g_expStep = (g_expStep.load() + 1) % kExpStepCount;
-            Log("DLAA: exposure hotkey: %s%s", ExposureText().c_str(), g_expStep.load() == 0 ? " (the ini settings)" : "");
-        }
         UpdateJitterNow();
         // Texture mip bias (DLSS Programming Guide 3.5): log2(render / output) - 1, per view with DLSS SR.
         const bool quad = c.quadMode == QuadMode::Quad;
@@ -2237,16 +2173,6 @@ int GetGameTaaSwitch() {
 }
 
 void SetGameTaaSwitch(int on) { g_gameTaaReq = on ? 1 : 0; }
-
-static_assert(kExposureSteps == kExpStepCount);
-
-int GetExposureSwitch() { return g_expStep.load(); }
-
-void SetExposureSwitch(int step) {
-    if (step < 0 || step >= kExpStepCount || step == g_expStep.load()) return;
-    g_expStep = step;
-    Log("DLAA: sequence switch: %s%s", ExposureText().c_str(), step == 0 ? " (the ini settings)" : "");
-}
 
 int GetJitterSwitch() { return g_jitterSwitch.load(); }
 
@@ -2296,11 +2222,10 @@ void LogStats(bool totals) {
         g_lastJitterReplaced = jr;
     }
 #ifdef QVFR_HAVE_DLSS
-    if (g_maskEvals || g_expEvals || g_cockpitEvals || g_dispEvals)
-        Log("DLAA: evaluations with the bias mask %llu, with the fixed exposure %llu, with the cockpit from the game's "
-            "TAA %llu, with the displays pass %llu (session; the pass now %s)",
-            (unsigned long long)g_maskEvals, (unsigned long long)g_expEvals, (unsigned long long)g_cockpitEvals,
-            (unsigned long long)g_dispEvals,
+    if (g_maskEvals || g_cockpitEvals || g_dispEvals)
+        Log("DLAA: evaluations with the bias mask %llu, with the cockpit from the game's TAA %llu, with the displays "
+            "pass %llu (session; the pass now %s)",
+            (unsigned long long)g_maskEvals, (unsigned long long)g_cockpitEvals, (unsigned long long)g_dispEvals,
             !DisplaysNow() ? "off" : Cfg().dlaaOuterDisplayPass ? "on" : "on, outer's displays with DLSS");
 #endif
     nr::LogStats(totals);
