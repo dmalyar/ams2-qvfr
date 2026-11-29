@@ -70,9 +70,11 @@ Settings Read(const IniFile& ini) {
     s.fpsHud.enabled = ParseInt(ini.GetOr("fps_hud", "enabled", ""), 0) != 0;
     s.fpsHud.details = ParseInt(ini.GetOr("fps_hud", "details", ""), 1) != 0;
     s.fpsHud.hotkey = ParseInt(ini.GetOr("fps_hud", "hotkey", ""), 1) != 0;
+    s.fpsHud.modifier = ParseInt(ini.GetOr("fps_hud", "modifier", ""), s.fpsHud.modifier);
+    s.fpsHud.key = ParseInt(ini.GetOr("fps_hud", "key", ""), s.fpsHud.key);
     s.fpsHud.scale = ParseFloat(ini.GetOr("fps_hud", "scale", ""), 1);
-    s.fpsHud.xDegrees = ParseFloat(ini.GetOr("fps_hud", "horizontal", ""), -18);
-    s.fpsHud.yDegrees = ParseFloat(ini.GetOr("fps_hud", "vertical", ""), 12);
+    s.fpsHud.position = hud::PositionOf(ini.GetOr("fps_hud", "position", "bottom").c_str());
+    s.fpsHud.gazeFade = ParseInt(ini.GetOr("fps_hud", "gaze_fade", ""), 0) != 0;
     s.fpsHud = hud::Sanitize(s.fpsHud);
     s.modeText = ini.GetOr("quad", "mode", "off");
     s.quad = s.modeText == "quad";

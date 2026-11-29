@@ -18,6 +18,7 @@
 #include "nr.h"
 #include "panel_input.h"
 #include "panel_ui.h"
+#include "perf.h"
 #include "wrappers.h"
 
 namespace qvfr::panel {
@@ -294,26 +295,18 @@ void UpdateStats() {
             s[2] = {"off", "GPU frame ([timing] gpu=0)"};
         else if (dg)
             s[2].value = Fmt("%.2f ms", (f.gpuMs - pf.gpuMs) / (double)dg);
-        const uint64_t d11 = n.d11Frames - pn.d11Frames, frames = n.frames - pn.frames;
-        if (!d11 || !frames) {
+        const perf::NrCost nc = perf::MeasureNr(pn, n);
+        if (!nc.valid) {
             s[3].value = "-";
-            g.statsNote = !Cfg().dlaa    ? "NVIDIA DLSS is off: turn it on in the settings and restart the game"
-                          : !nr::FinalOn() ? "Neural Rendering is switched off"
-                                           : "No images went through NR in the last second";
+            g.statsNote = perf::NrIdleNote();
         } else {
-            const double k = 1.0 / (double)d11;
-            const double guides = (n.d11Guides - pn.d11Guides) * k, pack = (n.d11Pack - pn.d11Pack) * k,
-                         handoff = (n.d11Handoff - pn.d11Handoff) * k, unpack = (n.d11Unpack - pn.d11Unpack) * k;
-            const uint64_t samples = n.gpuSamples - pn.gpuSamples, calls = n.calls - pn.calls;
-            const double model =
-                samples ? (n.gpuMs - pn.gpuMs) / (double)samples * (double)calls / (double)frames : 0.0;
-            s[3].value = Fmt("%.2f ms", guides + pack + handoff + unpack);
-            parts = {{Fmt("%.2f ms", model), "Model (D3D12)"},
-                     {Fmt("%.2f ms", (std::max)(handoff - model, 0.0)), "Queue switches"},
-                     {Fmt("%.2f ms", guides), "Guides"},
-                     {Fmt("%.2f ms", pack), "Pack"},
-                     {Fmt("%.2f ms", unpack), "Unpack"}};
-            if (n.atlasMp > 0) parts.push_back({Fmt("%.1f MP", n.atlasMp), "Atlas"});
+            s[3].value = Fmt("%.2f ms", nc.totalMs);
+            parts = {{Fmt("%.2f ms", nc.modelMs), "Model (D3D12)"},
+                     {Fmt("%.2f ms", nc.queueMs), "Queue switches"},
+                     {Fmt("%.2f ms", nc.guidesMs), "Guides"},
+                     {Fmt("%.2f ms", nc.packMs), "Pack"},
+                     {Fmt("%.2f ms", nc.unpackMs), "Unpack"}};
+            if (nc.atlasMp > 0) parts.push_back({Fmt("%.1f MP", nc.atlasMp), "Atlas"});
             g.statsNote.clear();
         }
     }

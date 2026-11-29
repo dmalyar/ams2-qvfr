@@ -515,6 +515,9 @@ input.range sliderarrowdec, input.range sliderarrowinc { width: 0; height: 0; }
 .tbar { height: 3dp; margin-top: 5dp; background-color: #333333; }
 .tfill { height: 3dp; background-color: #8a8e9a; }
 .tile.on { background-color: #e2231a; border-color: #e2231a; }
+.tdesc { font-size: 12dp; line-height: 16dp; color: #a3a7b0; margin-top: 3dp; }
+.tile.on .tdesc { color: #ffe3e0; }
+.ltiles { margin-top: -4dp; margin-bottom: 14dp; }
 .tile.on .tname, .tile.on .tvalue .unit { color: #ffe3e0; }
 .tile.on .tbar { background-color: #a51710; }
 .tile.on .tfill { background-color: #ffffff; }
