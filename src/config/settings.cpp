@@ -231,7 +231,7 @@ const std::vector<KeyRef>& RestartKeys() {
         {"proxy", "wrap", "proxy wrap"},
         {"quad", "mode", "quad views on/off"},
         {"quad", "preset", "preset"},
-        {"quad", "peripheral_multiplier", "peripheral resolution"},
+        {"quad", "peripheral_multiplier", "periphery resolution"},
         {"quad", "focus_multiplier", "focus resolution"},
         {"quad", "horizontal_focus_section", "focus width"},
         {"quad", "vertical_focus_section", "focus height"},

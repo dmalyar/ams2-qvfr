@@ -8,7 +8,7 @@
 //
 //   qvfr_config.exe                   the mod folder is the exe's folder
 //   qvfr_config.exe --home <folder>   another mod folder (tests)
-//   qvfr_config.exe --tab <0..4>      open on that page (screenshots)
+//   qvfr_config.exe --tab <0..6>      open on that page (screenshots)
 //   qvfr_config.exe --ui <folder>     load the .rml and .rcss files from that folder (styling without a rebuild)
 //   qvfr_config.exe --selftest <dir>  tests of the ini, settings, log and file code in <dir> without a window
 // QVFR_GUI_TRACE=<file> logs mouse events and their targets (for tests that click through window messages).
@@ -155,6 +155,8 @@ struct DlssModeRow {
 };
 
 constexpr size_t kLogLines = 400;  // the Log page shows the end of the log
+// Pages by `page` in main.rml: 0 Settings, 1 Resolution, 2 Status, 3 Files, 4 Log, 5 Performance overlay, 6 DLSS5.
+constexpr int kPages = 7;
 
 struct App {
     fs::path home, iniPath, logDir;
@@ -387,10 +389,10 @@ void RefreshDlss() {
         g.dlssViews.push_back(std::move(v));
     };
     if (s.quad) {
-        add(DlssView::Focus, "Focus", "The sharp area you look at.", &Settings::dlssFocusScale, s.dlssFocusPreset, r.fw, r.fh);
-        add(DlssView::Peripheral, "Peripheral", "The whole field of view.", &Settings::dlssOuterScale, s.dlssOuterPreset, r.ow, r.oh);
+        add(DlssView::Focus, "Focus", "The sharp area you look at", &Settings::dlssFocusScale, s.dlssFocusPreset, r.fw, r.fh);
+        add(DlssView::Peripheral, "Periphery", "The whole field of view", &Settings::dlssOuterScale, s.dlssOuterPreset, r.ow, r.oh);
     } else {
-        add(DlssView::Stereo, "Image", "The image of each eye.", &Settings::dlssScale, s.dlssPreset, r.gw, r.gh);
+        add(DlssView::Stereo, "Image", "The image of each eye", &Settings::dlssScale, s.dlssPreset, r.gw, r.gh);
     }
 }
 
@@ -533,8 +535,8 @@ void BindModel(Rml::Context* ctx) {
            },
            [](bool on) {
                g.ini.Set("dlaa", "key", on ? "0x70" : "0");
-               // Right Ctrl + F2 is the DLSS 5 tuning panel ([panel] key) and F3 the performance overlay ([fps_hud]
-               // key), both always on: focus TAA history and sun effects only in the ini.
+               // Right Ctrl + F2 is the settings panel in the headset ([panel] key) and F3 the performance overlay
+               // ([fps_hud] key), both always on: focus TAA history and sun effects only in the ini.
                g.ini.Set("debug", "taa_views_key", "0");
                g.ini.Set("debug", "sun_effects_key", "0");
                g.ini.Set("debug", "cull_key", on ? "0x73" : "0");
@@ -559,15 +561,15 @@ void BindModel(Rml::Context* ctx) {
     // --- Rendering: NVIDIA Multi-View Rendering ([mvr], docs/mvr.md).
     toggle("mvr", [] { return g.s.mvr; }, [](bool on) { Set("mvr", "mode", on ? "mvr" : "off"); });
     rs("rs_mvr", [](const Settings& a, const Settings& b) { return a.mvr != b.mvr; });
-    // --- Rendering: NVIDIA DLSS ([dlaa], docs/dlaa.md). The DLL row on the Files page depends on it. DLSS 5 runs on
-    // DLSS's motion vectors and depth, so DLSS off turns it off too and DLSS 5 on turns DLSS on.
+    // --- Rendering: NVIDIA DLSS ([dlaa], docs/dlaa.md). The DLL row on the Files page depends on it. DLSS5 runs on
+    // DLSS's motion vectors and depth, so DLSS off turns it off too and DLSS5 on turns DLSS on.
     toggle("dlss", [] { return g.s.dlss; }, [](bool on) {
         WriteDlss(g.ini, on);
         Changed();
         CheckNow();
     });
     rs("rs_dlss", [](const Settings& a, const Settings& b) { return a.dlss != b.dlss; });
-    // DLSS 5 itself is live, but the DLSS it turned on starts with the game.
+    // DLSS5 itself is live, but the DLSS it turned on starts with the game.
     rs("rs_nr", [](const Settings& a, const Settings& b) { return b.nr && a.dlss != b.dlss; });
     // One row per kind of view (RefreshDlss), each with the same tiles.
     for (const DlssMode& m : kDlssModes)
@@ -599,7 +601,7 @@ void BindModel(Rml::Context* ctx) {
         const Res r = Compute();
         v = Fmt("%.1f", (g.s.quad ? (double)r.ow * r.oh + (double)r.fw * r.fh : r.full) / 1e6);
     });
-    // --- Rendering: DLSS 5 ([nr], dlaa-plan D7): the options of the tuning panel in the headset (proxy panel.cpp),
+    // --- Rendering: DLSS5 ([nr], dlaa-plan D7): the options of the settings panel's DLSS5 tab (proxy panel.cpp),
     // with its ranges and value formats. All live.
     toggle("nr", [] { return g.s.nr; }, [](bool on) {
         WriteNr(g.ini, on);
@@ -657,11 +659,6 @@ void BindModel(Rml::Context* ctx) {
     c.BindFunc("game_taa_off", [detected](Rml::Variant& v) {
         v = detected("Game settings").find("temporalantialiasenabled=0") != std::string::npos;
     });
-    c.BindFunc("game_msaa_on", [detected](Rml::Variant& v) {
-        const std::string s = detected("Game settings");
-        const size_t p = s.find("antialias=");
-        v = p != std::string::npos && p + 10 < s.size() && s[p + 10] != '0';
-    });
 
     c.BindFunc("preset", [](Rml::Variant& v) { v = g.s.preset; });
     c.BindFunc("preset_name", [](Rml::Variant& v) { v = Rml::String(g.s.presetText); });
@@ -688,7 +685,7 @@ void BindModel(Rml::Context* ctx) {
         const Rml::String which = args[0].Get<Rml::String>();
         const wchar_t* url = which == "github"    ? L"https://github.com/hypeapps/ams2-qvfr"
                              : which == "youtube" ? L"https://www.youtube.com/@hypevrtv"
-                             // NVIDIA's DLSS 5 model (not part of the mod), for the DLSS 5 warning.
+                             // NVIDIA's DLSS5 model (not part of the mod), for the DLSS5 warning.
                              : which == "dlssnr" ? L"https://github.com/RankFTW/rhi-repo/releases/tag/dlssnr-310.9.16"
                                                  : nullptr;
         if (url) ShellExecuteW(nullptr, L"open", url, nullptr, nullptr, SW_SHOWNORMAL);
@@ -907,7 +904,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     Files files;
     for (int i = 1; i < argc; ++i) {
         if (!wcscmp(argv[i], L"--home") && i + 1 < argc) g.home = argv[++i];
-        else if (!wcscmp(argv[i], L"--tab") && i + 1 < argc) g.page = std::clamp(_wtoi(argv[++i]), 0, 5);
+        else if (!wcscmp(argv[i], L"--tab") && i + 1 < argc) g.page = std::clamp(_wtoi(argv[++i]), 0, kPages - 1);
         else if (!wcscmp(argv[i], L"--ui") && i + 1 < argc) files.uiDir = argv[++i];
         else if (!wcscmp(argv[i], L"--selftest") && i + 1 < argc) {
             // Redirected output (a pipe) is already stdout; a console window needs attaching.
@@ -960,11 +957,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
 
     // The pages share one scrolling #main; each keeps its own position.
     Rml::Element* main = doc->GetElementById("main");
-    float pageScroll[6] = {};
+    float pageScroll[kPages] = {};
     int shownPage = g.page;
     for (bool running = true, onLog = false; running;) {
         running = Backend::ProcessEvents(ctx, nullptr, true);
         Poll();
+        if (g.page == 6 && !g.s.nr) {  // DLSS5 turned off (the ini, a reset): its page is gone
+            g.page = 0;
+            Dirty();
+        }
         if (g.page == 4 && !onLog) g.scrollLog = true;  // opening the Log page shows the end
         onLog = g.page == 4;
         const bool switched = g.page != shownPage && main;

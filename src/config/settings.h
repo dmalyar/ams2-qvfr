@@ -40,7 +40,7 @@ struct Settings {
     // f, j, k, l, m (no key: k as the proxy; "default" reads as k, NVIDIA's DLAA default). Live. Without its key the
     // outer one is f and the focus one follows dlssPreset.
     std::string dlssPreset = "k", dlssOuterPreset = "f", dlssFocusPreset = "k";
-    // [nr] (dlaa-plan D7): DLSS 5 neural rendering on the finished image; runs on DLSS's motion vectors and depth, so
+    // [nr] (dlaa-plan D7): DLSS5 neural rendering on the finished image; runs on DLSS's motion vectors and depth, so
     // it needs DLSS on. All live. The same options as the tuning panel in the headset (proxy panel.cpp).
     bool nr = false;                 // mode=final (or the older focus)
     float nrIntensity = 1.0f, nrStrength = 1.0f, nrLocalTone = 1.0f, nrLocalStructure = 1.0f;
@@ -67,7 +67,7 @@ struct DlssMode {
     float scale;
 };
 inline constexpr DlssMode kDlssModes[] = {
-    {"DLAA", 1.0f}, {"Quality", 0.67f}, {"Balanced", 0.58f}, {"Performance", 0.5f}, {"Ultra Performance", 0.33f}};
+    {"DLAA", 1.0f}, {"Quality", 0.67f}, {"Balanced", 0.58f}, {"Performance", 0.5f}, {"Ultra performance", 0.33f}};
 // The mode of a render scale, -1 for another scale (typed into the ini).
 int DlssModeIndex(float scale);
 
@@ -78,7 +78,7 @@ enum class DlssView { Focus, Peripheral, Stereo };
 std::string Num(float v);
 void WritePreset(IniFile& ini, int preset);        // preset=<name> and the five preset keys emptied
 void ClearPresetOverrides(IniFile& ini);
-// DLSS on: mode=dlss when the stored scales upscale anything, else mode=dlaa. Off: mode=off and DLSS 5 off, which cannot
+// DLSS on: mode=dlss when the stored scales upscale anything, else mode=dlaa. Off: mode=off and DLSS5 off, which cannot
 // run without it; the scales shown until then stay stored for the next time.
 void WriteDlss(IniFile& ini, bool on);
 // One view's mode. The mode key follows: dlaa when nothing is upscaled any more, else dlss.
@@ -86,7 +86,7 @@ void WriteDlssScale(IniFile& ini, DlssView view, float scale);
 void WriteDlssPreset(IniFile& ini, DlssView view, const std::string& preset);
 // After [quad] mode changed: other scales apply now; dlss becomes dlaa when they upscale nothing.
 void SyncDlssMode(IniFile& ini);
-// DLSS 5 on ([nr] mode=final, and DLSS on when it was off; a DLSS mode already chosen stays) or off ([nr] mode=off).
+// DLSS5 on ([nr] mode=final, and DLSS on when it was off; a DLSS mode already chosen stays) or off ([nr] mode=off).
 void WriteNr(IniFile& ini, bool on);
 
 // Keys that only take effect at the next game start (the rest work while the game runs, about 1 s after saving).

@@ -143,29 +143,29 @@ int RunSelfTest(const fs::path& dir) {
     }
     Expect(!s.nr && Near(s.nrIntensity, 1) && Near(s.nrStrength, 1) && s.nrStyle == 0 && s.nrPreset == 0 &&
                s.nrAutoMask && s.nrOuter && s.nrOuterStep == 2 && Near(s.nrOuterArea, 1) && !s.nrOuterSeparate,
-           "default ini: DLSS 5 off, the proxy's defaults (outer on at 1/2)");
+           "default ini: DLSS5 off, the proxy's defaults (outer on at 1/2)");
     {
         IniFile d = ini;
         WriteNr(d, true);
         Settings n = Read(d);
         const auto ch = ChangedRestartKeys(ini, d);
         Expect(n.nr && n.dlss && d.GetOr("nr", "mode", "") == "final" && ch.size() == 1 && ch[0] == "NVIDIA DLSS",
-               "DLSS 5 on: [nr] mode=final and DLSS on (only DLSS needs a restart)");
+               "DLSS5 on: [nr] mode=final and DLSS on (only DLSS needs a restart)");
         WriteNr(d, false);
         n = Read(d);
-        Expect(!n.nr && n.dlss, "DLSS 5 off: DLSS stays on");
+        Expect(!n.nr && n.dlss, "DLSS5 off: DLSS stays on");
         WriteDlssScale(d, DlssView::Focus, kDlssModes[2].scale);
         WriteNr(d, true);
         Expect(d.GetOr("dlaa", "mode", "") == "dlss" && DlssModeIndex(Read(d).dlssFocusScale) == 2,
-               "DLSS 5 on keeps the chosen DLSS mode");
+               "DLSS5 on keeps the chosen DLSS mode");
         WriteDlss(d, false);
         n = Read(d);
-        Expect(!n.dlss && !n.nr, "DLSS off turns DLSS 5 off too");
+        Expect(!n.dlss && !n.nr, "DLSS off turns DLSS5 off too");
         d.Set("nr", "outer_resolution", "0.333");
         d.Set("nr", "outer_atlas", "separate");
         d.Set("nr", "intensity", "1.5");
         n = Read(d);
-        Expect(n.nrOuterStep == 3 && n.nrOuterSeparate && Near(n.nrIntensity, 1.5f), "DLSS 5 options read back");
+        Expect(n.nrOuterStep == 3 && n.nrOuterSeparate && Near(n.nrIntensity, 1.5f), "DLSS5 options read back");
     }
 
     Expect(ini.Set("quad", "peripheral_multiplier", Num(0.4f)), "set an empty key");
@@ -246,13 +246,13 @@ int RunSelfTest(const fs::path& dir) {
     };
     Expect(rowOf(f, "x64\\qvfr\\nvngx_dlssnr.dll") == -1 &&
                rowOf(CheckFiles(mod, false, true, true), "x64\\qvfr\\nvngx_dlssnr.dll") == (int)Status::Error,
-           "files: the DLSS 5 model is no row without DLSS 5, an error with it");
+           "files: the DLSS5 model is no row without DLSS5, an error with it");
     Write(mod / L"nvngx_dlssnr.dll", "MZ nr");
     Write(mod / L"nvngx.dll_qvfr_nr.dll", "MZ fwd");
     f = CheckFiles(mod, false, true, true);
     Expect(f.nrModel && f.nrForwarder && rowOf(f, "x64\\qvfr\\nvngx_dlssnr.dll") == (int)Status::Ok &&
                rowOf(f, "x64\\qvfr\\nvngx.dll_qvfr_nr.dll") == (int)Status::Ok,
-           "files: the DLSS 5 files present");
+           "files: the DLSS5 files present");
     Write(dir / L"x64" / L"openvr_api.dll", "MZ... OpenComposite ...");
     Expect(CheckFiles(mod, false).gameDll == GameDll::OpenComposite, "files: OpenComposite in x64");
     if (GameRunning()) {
