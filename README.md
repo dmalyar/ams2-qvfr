@@ -51,7 +51,8 @@ The settings app is `x64\qvfr\qvfr_config.exe`. It has these pages:
   the time the focus waits when the tracker loses your eyes, and a switch that shows your gaze and the focus edges in
   the game.
 - **Resolution** shows a to-scale preview of the left eye with the pixels the game renders, the presets and every size.
-- **HUD Overlay** sets up the performance overlay in the headset (right Ctrl + F3, see below).
+- **DLSS5** is there with [NVIDIA DLSS5](#nvidia-dlss5-alpha) on and has its options.
+- **Performance overlay** sets up the performance overlay in the headset (right Ctrl + F3, see below).
 - **Status** lists the problems found at the last game start and what the mod detected, such as the headset, the
   runtime and eye tracking.
 - **Files** checks the mod's files, repairs the mod or turns it off.
@@ -64,15 +65,43 @@ settings app shows them as percentages, the multiplier times 100.
 |---|---|---|
 | Preset | `[quad] preset` | `balanced`; the other values are `quality` and `performance` |
 | Focus resolution | `focus_multiplier` | 100% |
-| Peripheral resolution | `peripheral_multiplier` | 50% |
+| Periphery resolution | `peripheral_multiplier` | 50% |
 | Focus area width and height | `horizontal_focus_section` and `vertical_focus_section` | 35% and 35% |
 | Width and height without eye tracking | `horizontal_fixed_section` and `vertical_fixed_section` | 50% and 45% |
 | Transition thickness | `smoothen_focus_view_edges` | 20% |
 | Enable eye tracking | `follow_gaze` | on |
 
 - Right Ctrl + F6 turns eye tracking on or off while you play. You can turn this hotkey off in the settings app.
+- Right Ctrl + F2 opens the mod's settings in the headset. See [Settings in the headset](#settings-in-the-headset).
 - Serious problems found at game start, such as Pimax foveated rendering turned on or an unsupported game build, also
   show in a Windows message box. The game keeps running.
+
+### Settings in the headset
+
+Right Ctrl + F2 opens a panel with the settings that work while the game runs, with or without Debug hotkeys. Changes
+show at once.
+
+- **Rendering** looks like the Rendering card of the settings app. It turns NVIDIA Multi-View Rendering, NVIDIA DLSS
+  and NVIDIA DLSS5 on or off, and has the DLSS preset and mode of the focus and the periphery. With DLSS off, the game's
+  own TAA comes back. Multi-View Rendering and DLSS come back on only in a game started with them, and the modes change
+  only in a game started with DLSS upscaling. The right column shows whether quad views run and in which preset, what
+  DLSS does now, and a to-scale preview of the left eye: the outer view and the focus area while you look straight ahead,
+  with the pixels rendered per eye.
+- **Eye tracking** turns eye tracking and the gaze ring on or off, and sets the time the focus waits when the tracker
+  loses your eyes, the focus shift with and without eye tracking, and the transition thickness. The right column shows
+  whether the focus follows your gaze.
+- **DLSS5** is there only with [NVIDIA DLSS5](#nvidia-dlss5-alpha) on, in the settings app or on the
+  Rendering tab.
+- **Performance overlay** shows or hides the [performance overlay](#performance-overlay) and sets its layout, position,
+  fade and size.
+
+The arrow keys choose and change an option. Up from the first option goes to the tabs, where Left and Right switch
+tabs. Down from the last option goes to **Save to qvfr.ini** and **Restore**, and down again to **Close**. Enter
+switches an option or presses a button, and Esc closes the panel. You can also use the mouse: move it to point and
+click to switch, choose or drag a bar. A tab with more options than fit scrolls with the arrow keys, the mouse wheel or
+its scroll bar. While the panel is open, the game does not receive these keys or the mouse.
+Changed options are marked with a red dot.
+**Save to qvfr.ini** keeps them, and **Restore** takes them back to `qvfr.ini`.
 
 ## OpenXR or OpenVR
 
@@ -99,11 +128,12 @@ file, `nvngx_dlss.dll`, comes with the mod in `x64\qvfr\`.
   restart the game. DLSS is off by default and starts in the DLAA mode.
 - **Mode.** DLAA renders at 100% and does not upscale. It gives calmer edges and a sharper image than the game's TAA.
   With Super Resolution, the game renders fewer pixels and DLSS upscales them to the size of each view. The Super
-  Resolution modes are Quality at 67%, Balanced at 58%, Performance at 50% and Ultra Performance at 33%. You choose a
-  mode under **Focus** for the focus and under **Peripheral** for the outer view. With quad views off, you choose one
+  Resolution modes are Quality at 67%, Balanced at 58%, Performance at 50% and Ultra performance at 33%. You choose a
+  mode under **Focus** for the focus and under **Periphery** for the outer view. With quad views off, you choose one
   mode for the whole image. If the game started with an upscaling mode, a new mode applies while you drive, with a short
   hitch. If the game started in DLAA, the first upscaling mode needs a game restart.
-- **Preset.** DLSS has four models, J, K, L and M. You choose one for the focus and one for the outer view.
+- **Preset.** DLSS has five models: F, J, K, L and M. You choose one for the focus, K by default, and one for the outer
+  view, F by default.
 - **Exposure.** DLSS measures the exposure itself, which keeps moving cars free of trails at night. With preset K, lights
   and glowing parts of the cockpit look a little dimmer; preset L keeps them brighter. `[dlaa] exposure_scale` in
   `qvfr.ini` scales the exposure, and values below 1 keep more of the lights' brightness.
@@ -114,25 +144,23 @@ file, `nvngx_dlss.dll`, comes with the mod in `x64\qvfr\`.
 - **Hotkeys.** With **Debug hotkeys** on, right Ctrl + F1 switches between DLSS and the game's TAA while you drive.
 - The **Status** page shows whether DLSS ran at the last game start, and if not, why.
 
-## NVIDIA DLSS 5 (alpha)
+## NVIDIA DLSS5 (alpha)
 
-DLSS 5 is NVIDIA's neural rendering model. It reworks the light and materials of the finished image, in the focus and
-in the outer view. It works on the DLSS image and uses its motion vectors and depth. Turning DLSS 5 on also turns DLSS
-on, and turning DLSS off also turns DLSS 5 off.
+DLSS5 is NVIDIA's neural rendering model. It reworks the light and materials of the finished image, in the focus and
+in the outer view. It works on the DLSS image and uses its motion vectors and depth. Turning DLSS5 on also turns DLSS
+on, and turning DLSS off also turns DLSS5 off.
 
-- **Requirements.** DLSS 5 needs everything DLSS needs, and NVIDIA's model `nvngx_dlssnr.dll` in `x64\qvfr\`. The mod
-  does not include the model. When the model is missing, the settings app shows a **Download** button under the DLSS 5
+- **Requirements.** DLSS5 needs everything DLSS needs, and NVIDIA's model `nvngx_dlssnr.dll` in `x64\qvfr\`. The mod
+  does not include the model. When the model is missing, the settings app shows a **Download** button under the DLSS5
   switch. You can also download it here: https://github.com/RankFTW/rhi-repo/releases/tag/dlssnr-310.9.16
-- **Turn it on.** Open the **Settings** page of the settings app, go to **Rendering** and turn on **NVIDIA DLSS 5**.
-  DLSS 5 is off by default. The **DLSS 5** card has these options: intensity, style, preset, strength, local tone and
+- **Turn it on.** Open the **Settings** page of the settings app, go to **Rendering** and turn on **NVIDIA DLSS5**.
+  DLSS5 is off by default. The **DLSS5** page has these options: intensity, style, preset, strength, local tone and
   structure, auto mask, and how the outer view goes through the model. For the outer view, you choose on or off, the
   resolution, the area, and evaluation together with the focus or separately.
-- **Tuning panel in the headset.** Right Ctrl + F2 opens the panel while you drive, with or without Debug hotkeys. The
-  arrow keys choose and change an option, Enter switches, and Esc closes the panel. The game does not receive these keys
-  while the panel is open. The panel's **Neural Rendering** switch works whenever DLSS is running. Changes show at once,
-  and **Save to qvfr.ini** keeps them. The panel also shows the frame rate, the CPU and GPU frame time, and the cost of
-  DLSS 5.
-- **Cost.** DLSS 5 takes about 4 ms of GPU time per frame on an RTX 5090, with the outer view at half resolution, which
+- **Tuning in the headset.** With DLSS5 on, the settings in the headset (right Ctrl + F2) have a **DLSS5**
+  tab with these options. Its **DLSS5** switch turns DLSS5 off and on again to compare. The tab also shows
+  the frame rate, the CPU and GPU frame time, and the cost of DLSS5.
+- **Cost.** DLSS5 takes about 4 ms of GPU time per frame on an RTX 5090, with the outer view at half resolution, which
   is the default.
 
 ## Performance overlay
@@ -140,10 +168,10 @@ on, and turning DLSS off also turns DLSS 5 off.
 Right Ctrl + F3 shows or hides a panel that moves with your head, on both VR APIs. A tile shows the frame rate against
 the headset's refresh rate in green, yellow or red. The full overlay adds the average and the dropped frames since the
 overlay opened, the clock, and a GPU and a CPU column with the frame times and a graph of the last frames, the load,
-the GPU's temperature and clock (NVIDIA), video memory, memory and the processor's cores, and the cost of DLSS and
-DLSS 5 when they are on; the minimal one shows the frame rate and the GPU and CPU frame times, each with a dot in the
-colour of its share of the frame budget. With eye tracking it fades while
-you look elsewhere. The **HUD Overlay** page of the settings app shows it from the start, picks the full or minimal
+the GPU's temperature and clock (NVIDIA), video memory, memory, and the load of each processor core with the busiest
+one's, and the cost of DLSS and DLSS5 when they are on. The minimal one shows the frame rate and the GPU and CPU frame
+times, each with a small graph of the last frames. The graphs' bars are green, yellow or red by their share of the frame
+budget. With eye tracking it fades while you look elsewhere. The **Performance overlay** page of the settings app shows it from the start, picks the full or minimal
 overlay and its place (bottom, top, left or right), turns the fade on or off and sets its size.
 
 ## Requirements
@@ -154,7 +182,7 @@ overlay and its place (bottom, top, left or right), turns the fade on or off and
 - Eye tracking is optional. Without it, you get fixed foveated rendering and the focus stays in the middle.
 - MSAA or TAA in the game. MSAA has had the most testing. With TAA, the focus views keep their own TAA history.
 - For DLSS: an NVIDIA RTX graphics card, and TAA on and MSAA off in the game.
-- For DLSS 5: the same, and NVIDIA's model `nvngx_dlssnr.dll`, which the mod does not include.
+- For DLSS5: the same, and NVIDIA's model `nvngx_dlssnr.dll`, which the mod does not include.
 
 ## Compatibility notes
 
@@ -193,7 +221,7 @@ Turn these options on in the **Debug** section of the **Settings** page:
   - F10 saves a screenshot of the views.
   - F11 switches between quad views and the outer view alone.
 
-  F2 (the tuning panel) and F3 (the performance overlay) work without them. The switch between the focus's own sun
+  F2 (the settings in the headset) and F3 (the performance overlay) work without them. The switch between the focus's own sun
   effects and those of the outer view has a hotkey only in `qvfr.ini` (`[debug] sun_effects_key`).
 
 ### Issue reporting
@@ -210,7 +238,7 @@ AMS2 QVFR is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.m
 any noncommercial purpose. [THIRD_PARTY.md](THIRD_PARTY.md) lists the third-party software and its licenses. The mod
 includes OpenComposite unmodified, under the GPLv3. THIRD_PARTY.md and `x64\qvfr\opencomposite\SOURCE.txt` link to its
 source code. The mod includes NVIDIA DLSS unmodified, under the NVIDIA RTX SDKs License. The license text is in
-`x64\qvfr\licenses\nvidia-rtx-sdks-LICENSE.txt`. The mod does not include NVIDIA's DLSS 5 model, `nvngx_dlssnr.dll`.
+`x64\qvfr\licenses\nvidia-rtx-sdks-LICENSE.txt`. The mod does not include NVIDIA's DLSS5 model, `nvngx_dlssnr.dll`.
 NVIDIA and DLSS are trademarks of NVIDIA Corporation. NVIDIA does not sponsor or endorse this mod.
 
 Thanks to Matthieu Bucchianeri for Quad-Views-Foveated. The mod follows its settings and its focus edge. Thanks also to
