@@ -193,6 +193,7 @@ add_library(qvfr_proxy SHARED
   taa_views.cpp
   windscreen.cpp
   common.cpp
+  live_cfg.cpp
   panel.cpp
   panel_ui.cpp
   panel_input.cpp

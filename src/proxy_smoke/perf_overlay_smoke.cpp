@@ -1,8 +1,8 @@
 // qvfr_proxy_smoke --perf-overlay: the performance overlay's picture (fps_hud.h Render) and place (PoseOf) without the
 // game, from synthetic values. Both layouts must have their size, the top bar, the frame rate's colour and, with the
-// columns, the graphs' green, yellow and red bars and the dashed budget; the picture must change with the values, and
-// the overlay must face the eyes, leaning by its tilt. With QVFR_PERF_BMP=<prefix> the pictures are saved as
-// <prefix>_full.bmp, _compact.bmp, _measuring.bmp and _slow.bmp.
+// columns, the graphs' green, yellow and red bars and the zone above the budget; the picture must change with the
+// values, and the overlay must face the eyes, leaning by its tilt. With QVFR_PERF_BMP=<prefix> the pictures are saved as
+// <prefix>_full.bmp, _minimal.bmp, _measuring.bmp, _slow.bmp and _slow_minimal.bmp.
 #include <windows.h>
 
 #include <chrono>
@@ -117,7 +117,7 @@ int RunPerfOverlay() {
         printf("Perf overlay: FAIL a full picture takes more than 20 ms\n");
         ++fails;
     }
-    const size_t bar = Count(a, Rgba(74, 74, 74)), green = Count(a, Rgba(47, 217, 79)),
+    const size_t bar = Count(a, Rgba(21, 20, 24)), green = Count(a, Rgba(47, 217, 79)),
                  yellow = Count(a, Rgba(255, 204, 51)), red = Count(a, Rgba(226, 35, 26)),
                  zone = Count(a, Rgba(44, 19, 18)), greenMin = Count(b, Rgba(47, 217, 79));
     printf("Perf overlay: top bar %zu px, minimal tile green %zu px; green %zu, yellow %zu, red %zu px; zone above "
@@ -144,8 +144,8 @@ int RunPerfOverlay() {
     slow.dlssMs = -1;
     uint32_t wSlow = 0, hSlow = 0;
     const std::vector<uint32_t> c = qvfr::hud::Render(slow, minimal, wSlow, hSlow);
-    // A red tile; green only in the CPU's dot.
-    if (Count(c, Rgba(47, 217, 79)) > 200 || Count(c, Rgba(226, 35, 26)) < 2000) {
+    // A red tile (green only in the small graphs, right of it).
+    if (c[(size_t)wSlow * 30 + 8] != Rgba(226, 35, 26) || Count(c, Rgba(226, 35, 26)) < 2000) {
         printf("Perf overlay: FAIL 61 of 90 fps is not red\n");
         ++fails;
     }

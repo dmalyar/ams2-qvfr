@@ -15,7 +15,7 @@ void OnFrame(const Sample& s, float dlssMs);
 void Tick();
 void Shutdown();  // VR_Shutdown: the worker stops (it starts again with the overlay)
 
-// DLSS 5's cost on the game's queue between two running totals, per frame with NR.
+// DLSS5's cost on the game's queue between two running totals, per frame with NR.
 struct NrCost {
     bool valid = false;  // images went through NR in between
     double totalMs = 0, modelMs = 0, queueMs = 0, guidesMs = 0, packMs = 0, unpackMs = 0, atlasMp = 0;

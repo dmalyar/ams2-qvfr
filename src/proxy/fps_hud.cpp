@@ -30,19 +30,23 @@ bool Scene(const XrFrameEndInfo* info) {
     return false;
 }
 
-// The settings app's palette (src/config/ui/style.rcss) and its red; the graphs green, yellow and red against the frame
-// budget.
-constexpr COLORREF kBg = RGB(27, 27, 27), kBar = RGB(74, 74, 74), kGraphBg = RGB(17, 17, 17);
-constexpr COLORREF kGraphEdge = RGB(44, 44, 44), kWhite = RGB(255, 255, 255), kHeadLabel = RGB(208, 210, 216);
+// The settings panel's palette (panel_ui.cpp): graphite, one red accent; the graphs green, yellow and red against the
+// frame budget.
+constexpr COLORREF kBg = RGB(13, 12, 14), kBar = RGB(21, 20, 24), kGraphBg = RGB(17, 16, 20);
+constexpr COLORREF kRule = RGB(29, 28, 33), kWhite = RGB(255, 255, 255), kHeadLabel = RGB(208, 210, 216);
 constexpr COLORREF kLabel = RGB(163, 167, 176), kUnit = RGB(127, 131, 144);
-constexpr COLORREF kSecond = RGB(196, 199, 206), kBudget = RGB(226, 35, 26), kBorder = RGB(96, 96, 96);
+constexpr COLORREF kSecond = RGB(196, 199, 206), kBudget = RGB(226, 35, 26), kBorder = RGB(42, 42, 48);
 constexpr COLORREF kGood = RGB(47, 217, 79), kWarn = RGB(255, 204, 51), kBad = kBudget;
 constexpr COLORREF kOverBudget = RGB(44, 19, 18);  // the graph's zone above the budget: the red at 13% on kGraphBg
+constexpr COLORREF kCoreIdle = RGB(107, 110, 118), kCoreBusy = kBudget;
 
 constexpr int kPad = 24, kGap = 32, kColW = ((int)kWidth - 2 * kPad - kGap) / 2;
-constexpr int kGraphH = 68, kRowPitch = 38;
-constexpr double kBudgetAt = 0.72;  // the budget's height in the graph
-constexpr int kBarW = 5, kBarStride = 8;  // the graph's capsules (kGraphFrames fit in a column)
+constexpr int kGraphH = 76, kRowPitch = 38;
+constexpr double kBudgetAt = 0.8;  // the budget's height in the graph
+constexpr int kBarW = 8, kBarStride = 13;  // the graph's capsules (kGraphFrames fill a column)
+constexpr int kMiniW = 104, kMiniH = 40, kMiniFrames = 10, kMiniBarW = 6, kMiniStride = 10;  // the minimal's graphs
+constexpr int kCoresH = 30;  // the cores' blocks
+constexpr float kBusyCore = 65;  // a core above this load (%) is red
 constexpr double kCorner = 18, kBorderW = 2;  // the picture's rounded corners and border, px
 
 // The panel's fonts (panel.rc) for GDI, once per process; they stay private to the process.
@@ -71,7 +75,7 @@ public:
     HBITMAP bitmap = nullptr;
     HGDIOBJ previous = nullptr;
     HFONT tile = nullptr, tileLabel = nullptr, big = nullptr, value = nullptr, head = nullptr, unit = nullptr,
-          second = nullptr, label = nullptr;
+          second = nullptr, label = nullptr, section = nullptr;
     uint32_t* pixels = nullptr;
     Canvas() {
         LoadFonts();
@@ -99,16 +103,18 @@ public:
         unit = Font(24, FW_SEMIBOLD, barlowSemi);
         second = Font(28, FW_SEMIBOLD, barlowSemi);
         label = Font(24, FW_NORMAL, {L"Inter"});
+        section = Font(26, FW_SEMIBOLD, barlowSemi);
     }
     ~Canvas() {
         if (previous) SelectObject(dc, previous);
         for (HGDIOBJ o : {(HGDIOBJ)bitmap, (HGDIOBJ)tile, (HGDIOBJ)tileLabel, (HGDIOBJ)big, (HGDIOBJ)value,
-                          (HGDIOBJ)head, (HGDIOBJ)unit, (HGDIOBJ)second, (HGDIOBJ)label})
+                          (HGDIOBJ)head, (HGDIOBJ)unit, (HGDIOBJ)second, (HGDIOBJ)label, (HGDIOBJ)section})
             if (o) DeleteObject(o);
         if (dc) DeleteDC(dc);
     }
     bool Ok() const {
-        return dc && bitmap && pixels && tile && tileLabel && big && value && head && unit && second && label;
+        return dc && bitmap && pixels && tile && tileLabel && big && value && head && unit && second && label &&
+               section;
     }
     // The first face GDI really has (a missing one would silently become another font), else Segoe UI.
     HFONT Font(int px, int weight, std::initializer_list<const wchar_t*> faces) {
@@ -146,6 +152,19 @@ public:
         SetTextColor(dc, color);
         TextOutW(dc, right ? x - w : x, y, text.c_str(), (int)text.size());
         SelectObject(dc, old);
+        return w;
+    }
+    // A section's title (GPU, CPU): red capitals spaced apart. Returns its width.
+    int Section(const std::wstring& text, int x, int y) {
+        SetTextCharacterExtra(dc, 3);
+        const int w = Text(text, x, y, section, kBudget);
+        SetTextCharacterExtra(dc, 0);
+        return w;
+    }
+    int SectionWidth(const std::wstring& text) {
+        SetTextCharacterExtra(dc, 3);
+        const int w = Width(text, section);
+        SetTextCharacterExtra(dc, 0);
         return w;
     }
     // A value with its unit after it, ending at `right`. Returns the value's left edge.
@@ -191,84 +210,6 @@ COLORREF BudgetColor(double ms, double budget) {
     return ratio <= 0.85 ? kGood : ratio <= 1.0 ? kWarn : kBad;
 }
 
-// A filled circle, smooth at its edge (4 x 4 samples per pixel), written straight into the bitmap (GDI flushed first).
-void Dot(Canvas& c, double cx, double cy, double r, COLORREF color) {
-    const int cr = color & 0xff, cg = (color >> 8) & 0xff, cb = (color >> 16) & 0xff;
-    for (int py = (std::max)((int)(cy - r), 0); py <= (std::min)((int)(cy + r), (int)kMaxHeight - 1); ++py)
-        for (int px = (std::max)((int)(cx - r), 0); px <= (std::min)((int)(cx + r), (int)kWidth - 1); ++px) {
-            int in = 0;
-            for (int sy = 0; sy < 4; ++sy)
-                for (int sx = 0; sx < 4; ++sx) {
-                    const double dx = px + (sx + 0.5) / 4 - cx, dy = py + (sy + 0.5) / 4 - cy;
-                    in += dx * dx + dy * dy <= r * r;
-                }
-            if (!in) continue;
-            uint32_t& p = c.pixels[(size_t)py * kWidth + px];  // 0x00RRGGBB
-            const int pr = (p >> 16) & 0xff, pg = (p >> 8) & 0xff, pb = p & 0xff;
-            const double k = in / 16.0;
-            p = ((uint32_t)std::lround(pr + (cr - pr) * k) << 16) | ((uint32_t)std::lround(pg + (cg - pg) * k) << 8) |
-                (uint32_t)std::lround(pb + (cb - pb) * k);
-        }
-}
-
-// The top bar. Full: the frame rate's tile, the average, the dropped frames and the clock; minimal: the tile and the
-// GPU and CPU frame times, each after a dot coloured by its share of the frame budget. Returns the picture's width.
-int Header(Canvas& c, const perf::Snapshot& v, bool minimal) {
-    // The frame rate's tile at the left edge: the number, and "FPS" over the refresh rate next to it.
-    const TileColors t = Tile(v);
-    const std::wstring fps = v.measuring || v.fps <= 0 ? L"--" : F(L"%.0f", v.fps);
-    const std::wstring hz = v.hz > 0 ? F(L"/ %.0f Hz", v.hz) : L"";
-    const int numW = c.Width(fps, c.tile), subW = (std::max)(c.Width(L"FPS", c.tileLabel), c.Width(hz, c.unit));
-    const int tileW = kPad + numW + 8 + subW + 18;
-    const int y = 41;
-    struct Time {
-        const wchar_t* label;
-        std::wstring value, unit;
-        COLORREF dot;
-    };
-    const double budget = v.hz > 0 ? 1000.0 / v.hz : 0;
-    auto time = [&](const wchar_t* label, double ms, bool off) {
-        if (off) return Time{label, L"off", L"", kUnit};
-        if (ms < 0) return Time{label, L"--", L"ms", kUnit};
-        return Time{label, F(L"%.2f", ms), L"ms", BudgetColor(ms, budget)};
-    };
-    const Time times[2] = {time(L"GPU", v.gpuMs, v.gpuTimingOff), time(L"CPU", v.cpuMs, false)};
-    constexpr int kDot = 12, kDotGap = 8, kItemGap = 28;
-    int width = (int)kWidth;
-    if (minimal) {
-        width = tileW;
-        for (const Time& m : times)
-            width += kItemGap + kDot + kDotGap + c.Width(m.label, c.label) + 8 + c.Width(m.value, c.big) +
-                     (m.unit.empty() ? 0 : 4 + c.Width(m.unit, c.unit));
-        width = (std::min)((int)kWidth, width + kPad);
-    }
-    c.Fill(0, 0, width, kCompactHeight, kBar);
-    c.Fill(0, 0, tileW, kCompactHeight, t.back);
-    c.Text(fps, kPad, 48, c.tile, t.number);
-    c.Text(L"FPS", kPad + numW + 8, 27, c.tileLabel, t.number);
-    if (!hz.empty()) c.Text(hz, kPad + numW + 8, 50, c.unit, t.sub);
-    if (minimal) {
-        int x = tileW;
-        for (const Time& m : times) {
-            x += kItemGap;
-            GdiFlush();
-            Dot(c, x + kDot / 2.0, y - 9, kDot / 2.0, m.dot);
-            x += kDot + kDotGap;
-            x += c.Text(m.label, x, y, c.label, kHeadLabel) + 8;
-            x += c.Text(m.value, x, y, c.big, kWhite);
-            if (!m.unit.empty()) x += 4 + c.Text(m.unit, x + 4, y, c.unit, kUnit);
-        }
-        return width;
-    }
-    int x = tileW + 28;
-    x += c.Text(L"Avg", x, y, c.label, kHeadLabel) + 8;
-    x += c.Text(v.measuring || v.avgFps < 0 ? L"--" : F(L"%.1f", v.avgFps), x, y, c.big, kWhite) + 30;
-    x += c.Text(L"Dropped", x, y, c.label, kHeadLabel) + 8;
-    c.Text(v.measuring || v.dropped < 0 ? L"--" : std::to_wstring(v.dropped), x, y, c.big, kWhite);
-    if (!v.clock.empty()) c.Text(v.clock, width - kPad, y, c.second, kWhite, true);
-    return width;
-}
-
 // A bar with a round top, smooth at its edge, written straight into the bitmap (GDI flushed first).
 void Capsule(Canvas& c, int x, int w, int top, int bottom, COLORREF color) {
     const double r = w / 2.0, cx = x + r, cy = top + r;
@@ -293,46 +234,120 @@ void Capsule(Canvas& c, int x, int w, int top, int bottom, COLORREF color) {
         }
 }
 
-// The last frames, newest on the right: one capsule per frame; the zone above the budget is tinted red.
-void Graph(Canvas& c, int x, int y, const std::vector<perf::Sample>& frames, float perf::Sample::* field,
-           double budget) {
-    c.Fill(x, y, kColW, kGraphH, kGraphEdge);
-    c.Fill(x + 1, y + 1, kColW - 2, kGraphH - 2, kGraphBg);
-    const int bottom = y + kGraphH - 2, h = kGraphH - 4;
-    if (budget > 0) c.Fill(x + 1, y + 1, kColW - 2, bottom - (int)std::lround(kBudgetAt * h) - (y + 1), kOverBudget);
+// The last `count` frames in a w x h box, newest on the right: one capsule per frame, its colour against the budget;
+// the zone above the budget tinted red under a red line.
+void Graph(Canvas& c, int x, int y, int w, int h, const std::vector<perf::Sample>& frames, float perf::Sample::* field,
+           double budget, int count, int barW, int stride) {
+    c.Fill(x, y, w, h, kGraphBg);
+    const int bottom = y + h - 2, span = h - 4;
+    if (budget > 0) {
+        const int line = bottom - (int)std::lround(kBudgetAt * span);
+        c.Fill(x, y, w, line - y, kOverBudget);
+        c.Fill(x, line, w, 1, kBudget);
+    }
     GdiFlush();
     const double range = budget > 0 ? budget / kBudgetAt : 20.0;
-    int bx = x + kColW - 3 - kBarW;
-    for (size_t i = frames.size(); i-- > 0 && bx >= x + 2; bx -= kBarStride) {
+    const int inset = (w - count * stride + (stride - barW)) / 2;  // the capsules centred in the box
+    int bx = x + w - inset - barW;
+    int n = 0;
+    for (size_t i = frames.size(); i-- > 0 && n < count; bx -= stride, ++n) {
         const float ms = frames[i].*field;
         if (ms < 0) continue;
-        const int bh = (std::max)(kBarW, (int)std::lround(std::clamp(ms / range, 0.0, 1.0) * h));
-        Capsule(c, bx, kBarW, bottom - bh, bottom, BudgetColor(ms, budget));
+        const int bh = (std::max)(barW, (int)std::lround(std::clamp(ms / range, 0.0, 1.0) * span));
+        Capsule(c, bx, barW, bottom - bh, bottom, BudgetColor(ms, budget));
     }
 }
 
-// A column's title with its frame time, its graph, then rows from `rowY` on; returns the first row's baseline.
+// The top bar. Full: the frame rate's tile, the average, the dropped frames and the clock; minimal: the tile, then the
+// GPU and CPU frame times, each with a small graph of the last frames. Returns the picture's width.
+int Header(Canvas& c, const perf::Snapshot& v, bool minimal) {
+    // The frame rate's tile at the left edge: the number, and "FPS" over the refresh rate next to it.
+    const TileColors t = Tile(v);
+    const std::wstring fps = v.measuring || v.fps <= 0 ? L"--" : F(L"%.0f", v.fps);
+    const std::wstring hz = v.hz > 0 ? F(L"/ %.0f Hz", v.hz) : L"";
+    const int numW = c.Width(fps, c.tile), subW = (std::max)(c.Width(L"FPS", c.tileLabel), c.Width(hz, c.unit));
+    const int tileW = kPad + numW + 8 + subW + 18;
+    const int y = 41;
+    struct Time {
+        const wchar_t* label;
+        std::wstring value, unit;
+        float perf::Sample::* field;
+    };
+    const double budget = v.hz > 0 ? 1000.0 / v.hz : 0;
+    auto time = [&](const wchar_t* label, double ms, bool off, float perf::Sample::* field) {
+        if (off) return Time{label, L"off", L"", nullptr};
+        if (ms < 0) return Time{label, L"--", L"ms", field};
+        return Time{label, F(L"%.2f", ms), L"ms", field};
+    };
+    const Time times[2] = {time(L"GPU", v.gpuMs, v.gpuTimingOff, &perf::Sample::gpuMs),
+                           time(L"CPU", v.cpuMs, false, &perf::Sample::cpuMs)};
+    constexpr int kItemGap = 28, kGraphGap = 14;
+    int width = (int)kWidth;
+    if (minimal) {
+        width = tileW;
+        for (const Time& m : times)
+            width += kItemGap + c.SectionWidth(m.label) + 10 + c.Width(m.value, c.big) +
+                     (m.unit.empty() ? 0 : 4 + c.Width(m.unit, c.unit)) + (m.field ? kGraphGap + kMiniW : 0);
+        width = (std::min)((int)kWidth, width + kPad);
+    }
+    c.Fill(0, 0, width, kCompactHeight, kBar);
+    c.Fill(0, 0, tileW, kCompactHeight, t.back);
+    c.Text(fps, kPad, 48, c.tile, t.number);
+    c.Text(L"FPS", kPad + numW + 8, 27, c.tileLabel, t.number);
+    if (!hz.empty()) c.Text(hz, kPad + numW + 8, 50, c.unit, t.sub);
+    if (minimal) {
+        const int miniY = (int)(kCompactHeight - kMiniH) / 2;
+        int x = tileW;
+        for (const Time& m : times) {
+            x += kItemGap;
+            x += c.Section(m.label, x, y) + 10;
+            x += c.Text(m.value, x, y, c.big, kWhite);
+            if (!m.unit.empty()) x += 4 + c.Text(m.unit, x + 4, y, c.unit, kUnit);
+            if (m.field) {
+                x += kGraphGap;
+                Graph(c, x, miniY, kMiniW, kMiniH, v.graph, m.field, budget, kMiniFrames, kMiniBarW, kMiniStride);
+                x += kMiniW;
+            }
+        }
+        return width;
+    }
+    int x = tileW + 28;
+    x += c.Text(L"Avg", x, y, c.label, kHeadLabel) + 8;
+    x += c.Text(v.measuring || v.avgFps < 0 ? L"--" : F(L"%.1f", v.avgFps), x, y, c.big, kWhite) + 30;
+    x += c.Text(L"Dropped", x, y, c.label, kHeadLabel) + 8;
+    c.Text(v.measuring || v.dropped < 0 ? L"--" : std::to_wstring(v.dropped), x, y, c.big, kWhite);
+    if (!v.clock.empty()) c.Text(v.clock, width - kPad, y, c.second, kWhite, true);
+    return width;
+}
+
+// A column's title with its frame time, its graph, then rows from the returned first row's baseline on.
 int Column(Canvas& c, int x, int top, const wchar_t* title, double ms, bool off, const perf::Snapshot& v,
            float perf::Sample::* field, double budget) {
     const int y = top + 30;
-    c.Text(title, x, y, c.head, kLabel);
+    c.Section(title, x, y);
     if (off) c.ValueUnit(x + kColW, y, L"off", L"", c.big, kUnit);
     else c.ValueUnit(x + kColW, y, ms >= 0 ? F(L"%.2f", ms) : L"--", L"ms", c.big);
-    Graph(c, x, top + 42, v.graph, field, budget);
+    Graph(c, x, top + 42, kColW, kGraphH, v.graph, field, budget, (int)kGraphFrames, kBarW, kBarStride);
     return top + 42 + kGraphH + 34;
 }
 
-// Each logical processor's load as a bar, between `left` and `right`, standing on the baseline.
-void Cores(Canvas& c, int left, int right, int y, const std::vector<float>& cores) {
+// The thin line between two rows of a column whose upper row has its baseline at `y`: halfway between the upper row's
+// text (down to about its baseline) and the next one's capitals (about kRowPitch - 21 lower).
+void Rule(Canvas& c, int x, int y) { c.Fill(x, y + 8, kColW, 1, kRule); }
+
+// Each logical processor's load as a block, across a column below the baseline `y`, red above kBusyCore.
+void Cores(Canvas& c, int x, int y, const std::vector<float>& cores) {
     const int n = (int)cores.size();
-    if (!n || right - left < 8) return;
-    const int bw = std::clamp((right - left) / n - 3, 2, 8);
-    int bx = right - n * (bw + 3) + 3;
-    GdiFlush();
+    if (!n) return;
+    constexpr int kGapPx = 3;
+    const int bw = (std::max)(1, (kColW - (n - 1) * kGapPx) / n);
+    int bx = x + (kColW - (n * bw + (n - 1) * kGapPx)) / 2;
+    const int bottom = y + 12 + kCoresH;
     for (float load : cores) {
-        const int bh = (std::max)(bw, (int)std::lround(std::clamp(load, 0.0f, 100.0f) / 100.0f * 24));
-        if (bx >= left) Capsule(c, bx, bw, y - bh, y, kGood);
-        bx += bw + 3;
+        const int bh = std::clamp((int)std::lround(std::clamp(load, 0.0f, 100.0f) / 100.0f * kCoresH * 1.3f), 6,
+                                  kCoresH);
+        c.Fill(bx, bottom - bh, bw, bh, load > kBusyCore ? kCoreBusy : kCoreIdle);
+        bx += bw + kGapPx;
     }
 }
 
@@ -347,36 +362,43 @@ int Details(Canvas& c, const perf::Snapshot& v) {
     c.Text(L"Load", gx, y, c.label, kLabel);
     const int left = c.ValueUnit(gr, y, v.gpuLoad >= 0 ? std::to_wstring(v.gpuLoad) : L"--", L"%", c.value);
     if (v.gpuTempC >= 0) c.Text(std::to_wstring(v.gpuTempC) + L"°C", left - 12, y, c.second, kSecond, true);
+    Rule(c, gx, y);
     y += kRowPitch;
     c.Text(L"Clock", gx, y, c.label, kLabel);
     c.ValueUnit(gr, y, v.gpuClockMhz >= 0 ? std::to_wstring(v.gpuClockMhz) : L"--", L"MHz", c.value);
+    Rule(c, gx, y);
     y += kRowPitch;
     c.Text(L"VRAM", gx, y, c.label, kLabel);
     c.ValueUnit(gr, y, Of(v.vramUsedGb, v.vramTotalGb), L"GB", c.value);
     if (v.dlssMs >= 0) {
+        Rule(c, gx, y);
         y += kRowPitch;
         c.Text(L"DLSS", gx, y, c.label, kLabel);
         c.ValueUnit(gr, y, F(L"%.2f", v.dlssMs), L"ms", c.value);
     }
     if (v.dlss5) {
+        Rule(c, gx, y);
         y += kRowPitch;
         c.Text(L"DLSS5", gx, y, c.label, kLabel);
         c.ValueUnit(gr, y, v.dlss5Ms >= 0 ? F(L"%.2f", v.dlss5Ms) : L"--", L"ms", c.value);
     }
-    // CPU
+    // CPU: the load, the memory, then the cores' blocks under their title and the busiest core's load.
     int yc = first;
     c.Text(L"Load", cx, yc, c.label, kLabel);
     c.ValueUnit(cr, yc, v.cpuLoad >= 0 ? F(L"%.0f", v.cpuLoad) : L"--", L"%", c.value);
-    yc += kRowPitch;
-    const int coresLabel = c.Text(L"Cores", cx, yc, c.label, kLabel);
-    float busiest = -1;
-    for (float load : v.cores) busiest = (std::max)(busiest, load);
-    const int coresLeft = c.ValueUnit(cr, yc, busiest >= 0 ? F(L"%.0f", busiest) : L"--", L"%", c.value);
-    Cores(c, cx + coresLabel + 14, coresLeft - 14, yc, v.cores);
+    Rule(c, cx, yc);
     yc += kRowPitch;
     c.Text(L"RAM", cx, yc, c.label, kLabel);
     c.ValueUnit(cr, yc, Of(v.ramUsedGb, v.ramTotalGb), L"GB", c.value);
-    return (std::max)(y, yc) + 16;
+    Rule(c, cx, yc);
+    yc += kRowPitch;
+    c.Text(L"Cores", cx, yc, c.label, kLabel);
+    float busiest = -1;
+    for (float load : v.cores) busiest = (std::max)(busiest, load);
+    c.ValueUnit(cr, yc, busiest >= 0 ? F(L"%.0f", busiest) : L"--", L"%", c.value);
+    Cores(c, cx, yc, v.cores);
+    const int coresBottom = yc + 12 + kCoresH;
+    return (std::max)(y + 16, coresBottom + 12);
 }
 }  // namespace
 
@@ -402,6 +424,13 @@ void PollHotkey() {
 }
 
 Settings Current() { std::lock_guard lock(g_settingsMutex); return g_live; }
+
+void SetEnabled(bool on) {
+    std::lock_guard lock(g_settingsMutex);
+    if (g_live.enabled == on) return;
+    g_live.enabled = on;
+    Log("Performance overlay: %s (settings panel)", on ? "on" : "off");
+}
 
 std::vector<uint32_t> Render(const perf::Snapshot& value, const Settings& settings, uint32_t& width,
                              uint32_t& height) {

@@ -458,8 +458,8 @@ NrCost MeasureNr(const nr::Totals& prev, const nr::Totals& cur) {
 
 const char* NrIdleNote() {
     return !Cfg().dlaa      ? "NVIDIA DLSS is off: turn it on in the settings and restart the game"
-           : !nr::FinalOn() ? "Neural Rendering is switched off"
-                            : "No images went through NR in the last second";
+           : !nr::FinalOn() ? "DLSS5 is switched off"
+                            : "No images went through DLSS5 in the last second";
 }
 
 }  // namespace qvfr::perf

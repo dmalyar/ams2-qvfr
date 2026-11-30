@@ -23,7 +23,7 @@
     "; Head-locked performance overlay, on both VR APIs. All keys are live. enabled=1 shows it from the start.\n"
     "; details=1: the full overlay: the frame rate, its average and the dropped frames since the overlay opened, the\n"
     "; clock, and a GPU and a CPU column (the frame times with a graph of the last frames, load, GPU temperature and\n"
-    "; clock (NVIDIA), video memory, memory, the processor's cores, the cost of DLSS and DLSS 5 when they are on);\n"
+    "; clock (NVIDIA), video memory, memory, the processor's cores, the cost of DLSS and DLSS5 when they are on);\n"
     "; details=0: minimal, the frame rate and the GPU and CPU frame times. FPS counts the game's frames, not the frames\n"
     "; the runtime shows again.\n"
     "enabled=0\n"

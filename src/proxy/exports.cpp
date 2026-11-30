@@ -320,7 +320,7 @@ IVROverlay* VR_CALLTYPE VROverlay() {
 
 }  // namespace vr
 
-// The backend's own IVROverlay_007 (SteamVR's, or OpenComposite's), for the proxy's tuning panel.
+// The backend's own IVROverlay_007 (SteamVR's, or OpenComposite's), for the proxy's settings panel.
 vr::IVROverlay* qvfr::wrap::RealOverlay() { return Ready() && g_fn.overlay ? g_fn.overlay() : nullptr; }
 
 // ---------------------------------------------------------------- export thunks

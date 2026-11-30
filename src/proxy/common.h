@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <string>
 #include "fps_hud_data.h"
 
@@ -397,11 +398,11 @@ struct Config {
     // Fixed for the session: 0 auto (the driver's NGX core, then the model directly), 1 core, 2 model directly.
     int nrNgx = 0;
     unsigned long long nrAppId = 0x24480451ull;  // NGX application id (nr-bridge's default)
-    // [panel] the tuning panel in the headset (dlaa-plan D7.P): hotkey (modifier + key, VK codes) and its place in the
+    // [panel] the settings panel in the headset: hotkey (modifier + key, VK codes) and its place in the
     // seated space: width, distance ahead of and drop below the seated origin, tilt towards the eyes (degrees).
     int panelKeyMod = VK_RCONTROL;
     int panelKey = VK_F2;
-    float panelWidthM = 0.50f;  // the rows and the measured values right of them
+    float panelWidthM = 0.57f;  // the tabs, the rows and the values right of them
     float panelDistanceM = 0.55f;
     float panelDownM = 0.12f;
     float panelTiltDeg = 15.0f;
@@ -410,10 +411,14 @@ struct Config {
 };
 
 const Config& Cfg();
+// The settings panel (panel.cpp): the live settings as qvfr.ini has them (without the panel's session values), and a
+// change of the live settings, which the modules take as from a live reload. Render thread.
+const Config& IniCfg();
+void EditCfg(const std::function<void(Config&)>& edit);
 void LoadConfig();                    // creates a default qvfr.ini if it does not exist
 // Render thread, every frame: at most once a second checks the ini date; a changed file updates the live settings
 // (listed at the end of the default ini) and logs the ones that need a restart. True when it reloaded. now: check at
-// once (the tuning panel after it saved).
+// once (the settings panel after it saved).
 bool ReloadConfig(bool now = false);
 // Render thread, every frame after ReloadConfig: the test hotkey ([debug] test_key) steps the test scenario.
 void TestScenarioFrame();

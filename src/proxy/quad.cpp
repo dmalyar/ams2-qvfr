@@ -2166,7 +2166,7 @@ ID3D11Texture2D* ComposeLocked(int e, const vr::Texture_t* tex, const vr::VRText
     l.y0 = foc.y0;
     const Config& c = Cfg();
     l.marginPx = (float)c.quadMarginPx;
-    l.smoothen = nr::Smoothen(c.smoothen);  // the ini's, the tuning panel's or the NR test step's
+    l.smoothen = nr::Smoothen(c.smoothen);  // the ini's, the settings panel's or the NR test step's
     l.legacyEdge = c.legacyEdge;
     l.featherPx = (float)c.quadFeatherPx;
     l.overlay = g_overlay;
@@ -3523,6 +3523,8 @@ const Switch kSwitches[] = {
      [](int v) { windscreen::SetLayers(v != 0); }},
     {"windscreen_depth", false, 0, 3, [] { return windscreen::GetDepth(); }, [](int v) { windscreen::SetDepth(v); }},
     {"outer_only", false, 0, 1, [] { return (int)g_userOuter; }, [](int v) { g_userOuter = v != 0; }},
+    {"follow_gaze", false, 0, 1, [] { return (int)g_follow; }, [](int v) { g_follow = v != 0; }},
+    {"gaze_overlay", false, 0, 1, [] { return (int)g_overlay; }, [](int v) { g_overlay = v != 0; }},
     {"task_profile", false, 0, 1, [] { return (int)g_profOn.load(); }, [](int v) { g_profOn = v != 0; }},
     {"clones_map_cache", false, 0, 1, [] { return (int)clones::GetMapCache(); },
      [](int v) { clones::SetMapCache(v != 0); }},
@@ -3683,6 +3685,31 @@ bool SetSwitch(const std::string& name, int value, std::string* why) {
         ok = true;
     });
     return ok;
+}
+
+Info GetInfo() {
+    Info i;
+    Safe("GetInfo", [&] {
+        std::lock_guard lock(g_m);
+        i.on = g_on && g_focus.on;
+        i.mvr = g_mvrOn && mvrpass::On();
+        i.dfr = g_focus.dfr;
+        i.outerW = g_focus.outerW;
+        i.outerH = g_focus.outerH;
+        i.focusW = g_focus.focusTexW;
+        i.focusH = g_focus.focusTexH;
+        i.sceneOuterW = g_srSizes[0];
+        i.sceneOuterH = g_srSizes[1];
+        i.sceneFocusW = g_srSizes[2];
+        i.sceneFocusH = g_srSizes[3];
+        i.src = i.on ? g_window.src : SrcNone;
+        i.mvrInstalled = mvrpass::On();
+        i.gridW = g_focus.geo.gridW;
+        i.gridH = g_focus.geo.gridH;
+        i.windowW = g_focus.geo.focusW;
+        i.windowH = g_focus.geo.focusH;
+    });
+    return i;
 }
 
 std::string Describe() {

@@ -2,6 +2,7 @@
 
 #include "presets.h"
 #include "fps_hud.h"
+#include "live_cfg.h"
 
 #include <algorithm>
 #include <chrono>
@@ -662,6 +663,13 @@ void NoteIniTime() {
 
 }  // namespace
 
+const Config& IniCfg() { return g_iniCfg; }
+
+void EditCfg(const std::function<void(Config&)>& edit) {
+    edit(g_cfg);
+    hud::Configure(g_cfg.fpsHud);
+}
+
 void LoadConfig() {
     std::error_code ec;
     fs::create_directories(BaseDir(), ec);
@@ -915,6 +923,10 @@ bool ReloadConfig(bool force) {
         c.cullKeyMod, c.cullKey, c.sunKeyMod, c.sunKey, c.taaViewsKeyMod, c.taaViewsKey, c.mvrKeyMod, c.mvrKey,
         restart.empty() ? "" : "; CHANGED BUT NEEDS A GAME RESTART: ", restart.c_str());
     g_iniCfg = c;
+    // The game keeps what it started with; the panel turns these off and on over it and compares with the file.
+    g_iniCfg.dlaa = n.dlaa;
+    g_iniCfg.mvr = n.mvr;
+    if (livecfg::Apply(c)) hud::Configure(c.fpsHud);  // the settings panel's values not saved yet stay
     if (g_testStep) {
         kTestScenarios[g_testStep].apply(c);
         Log("Test scenario %d of %d stays over the reloaded ini: %s", g_testStep, kTestScenarioCount - 1,
