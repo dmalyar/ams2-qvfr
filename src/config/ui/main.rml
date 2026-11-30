@@ -72,7 +72,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="label"><div class="name">Fade when not looking</div><div class="desc">With eye tracking, the overlay fades to 20% while you look elsewhere and comes back when you look at it. Without a gaze it stays fully visible.</div></div>
+                        <div class="label"><div class="name">Fade when not looking</div><div class="desc">With eye tracking, the overlay fades to 10% while you look elsewhere and comes back when you look at it. Without a gaze it stays fully visible.</div></div>
                         <div class="control"><div class="switch"><input type="checkbox" data-checked="fps_gaze_fade"/><div class="knob"/></div></div>
                     </div>
                     <div class="row">

@@ -30,7 +30,7 @@
     "details=1\n"
     "; position: bottom (a little above fpsVR's overlay), top, left or right of the view.\n"
     "position=bottom\n"
-    "; gaze_fade=1: with eye tracking the overlay fades to 20% while you look elsewhere.\n"
+    "; gaze_fade=1: with eye tracking the overlay fades to 10% while you look elsewhere.\n"
     "gaze_fade=0\n"
     "; hotkey=1: modifier + key toggle it without changing this file (0xA3 = right Ctrl, 0x72 = F3).\n"
     "hotkey=1\n"

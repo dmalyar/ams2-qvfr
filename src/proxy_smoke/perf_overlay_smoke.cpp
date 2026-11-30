@@ -197,7 +197,7 @@ int RunPerfOverlay() {
             ++fails;
         }
     }
-    // Gaze fade: on the overlay it stays, straight ahead it fades to 20% in about 0.2 s, without a gaze it comes back.
+    // Gaze fade: on the overlay it stays, straight ahead it fades to 10% in about 0.2 s, without a gaze it comes back.
     {
         qvfr::hud::Settings s = minimal;
         s.enabled = s.gazeFade = true;

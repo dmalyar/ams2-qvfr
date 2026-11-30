@@ -281,7 +281,7 @@ std::vector<Item> MakeItems() {
     v.push_back(WithOptions(LiveItem(hu, R::Choice, "Layout", nullptr, L::HudDetails), kLayouts, kLayoutValues));
     v.push_back(WithOptions(LiveItem(hu, R::Choice, "Position", nullptr, L::HudPosition), kPositions));
     v.push_back(LiveItem(hu, R::Toggle, "Fade when not looking",
-                         "With eye tracking, the overlay fades to 20% while you look elsewhere and comes back when you "
+                         "With eye tracking, the overlay fades to 10% while you look elsewhere and comes back when you "
                          "look at it. Without a gaze it stays fully visible.",
                          L::HudGazeFade));
     v.push_back(WithRange(LiveItem(hu, R::Value, "Size", nullptr, L::HudScale), 50, 200, 5, "%.0f%%", 1));

@@ -277,7 +277,7 @@ int RunPanel() {
             v.rows.push_back(choice("Layout", {"Full", "Minimal"}, 0, ""));
             v.rows.push_back(choice("Position", {"Bottom", "Top", "Left", "Right"}, 0, ""));
             v.rows.push_back(row(R::Toggle, "Fade when not looking", "OFF", -1, false,
-                                 "With eye tracking, the overlay fades to 20% while you look elsewhere and comes back "
+                                 "With eye tracking, the overlay fades to 10% while you look elsewhere and comes back "
                                  "when you look at it. Without a gaze it stays fully visible."));
             v.rows.push_back(row(R::Value, "Size", "100%", 1.0f / 3.0f, false, ""));
             v.sideHead = "Hotkey";
