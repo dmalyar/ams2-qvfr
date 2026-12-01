@@ -2,11 +2,9 @@
 
 **Experimental** quad views foveated rendering for Automobilista 2 in VR.
 
-The game renders each eye in two parts: the whole field of view at a lower pixel density (the *outer* view) and a smaller area at full density (the *focus* view). 
+The game renders each eye in two parts: the whole field of view at a lower pixel density (the *outer* view) and a smaller area at full density (the *focus* view).
 
-With eye tracking the focus view follows your gaze. Without eye tracking the focus view stays in the middle of the view. 
-
-The mod puts both together for each eye before the image goes to the headset. 
+The mod puts both together for each eye before the image goes to the headset.
 
 You get a sharp image where you look and render far fewer pixels, so you have headroom for higher settings or a steadier frame rate.
 
@@ -19,13 +17,15 @@ On NVIDIA RTX graphics cards the mod can also replace the game's TAA with NVIDIA
 2. In Steam, right-click Automobilista 2, then choose **Manage** and **Browse local files**. Steam opens the folder with
    `AMS2.exe`.
 3. Copy `x64\openvr_api.dll` from that folder to a safe place outside the game folder. If you already run AMS2 through
-   your own OpenComposite, that file is your OpenComposite, so keep the copy. See [OpenXR or OpenVR](#openxr-or-openvr).
+   your own OpenComposite, that file is your OpenComposite, so keep the copy. See the section
+   [OpenXR or OpenVR](#openxr-or-openvr) below.
 4. Extract the zip into the folder with `AMS2.exe` and confirm overwriting `x64\openvr_api.dll`.
 5. Change the settings in the settings app, `x64\qvfr\qvfr_config.exe`. The mod's files are not code-signed. On the
    first start, Windows SmartScreen may show a warning. Some antivirus programs may flag or quarantine `qvfr_config.exe`
    or `x64\openvr_api.dll` as a false positive. If that happens, restore the file and add an exception.
 6. The mod uses the OpenXR VR API by default, with the OpenComposite that comes with the mod. To use OpenVR instead, open
-   the **Settings** page of the settings app and change **VR API**. Details are in [OpenXR or OpenVR](#openxr-or-openvr).
+   the **Settings** page of the settings app and change **VR API**. Details are in the section
+   [OpenXR or OpenVR](#openxr-or-openvr) below.
 7. Start the game as usual.
 
 Everything the mod needs is in `x64\qvfr\`.
@@ -50,57 +50,19 @@ The settings app is `x64\qvfr\qvfr_config.exe`. It has these pages:
   the debug options. Eye tracking includes the time the focus waits when the tracker loses your eyes, and a switch that
   shows your gaze and the focus edges in the game.
 - **Resolution** shows a to-scale preview of the left eye with the pixels the game renders, the presets and every size.
-- **DLSS** has [NVIDIA DLSS](#nvidia-dlaa-and-dlss-super-resolution) and [NVIDIA DLSS5](#nvidia-dlss5-alpha) on or off
-  and their options.
-- **Performance overlay** sets up the performance overlay in the headset (right Ctrl + F3, see below).
+- **DLSS** has [NVIDIA DLSS](#nvidia-dlaa-and-dlss-super-resolution) and [NVIDIA DLSS5](#nvidia-dlss5) on or off and
+  their options.
+- **Performance overlay** sets up the performance overlay in the headset (right Ctrl + F3, see
+  [below](#performance-overlay)).
 - **Status** lists the problems found at the last game start and what the mod detected, such as the headset, the
   runtime and eye tracking.
 - **Files** checks the mod's files, repairs the mod or turns it off.
 - **Log** shows the last log.
 
-The sizes have the names, meanings and defaults of mbucchia's Quad-Views-Foveated OpenXR layer, so its guides apply. The
-settings app shows them as percentages, the multiplier times 100.
+### Settings in the headset overlay
 
-| Settings app | `qvfr.ini` | Balanced preset |
-|---|---|---|
-| Preset | `[quad] preset` | `balanced`; the other values are `quality` and `performance` |
-| Focus resolution | `focus_multiplier` | 100% |
-| Periphery resolution | `peripheral_multiplier` | 50% |
-| Focus area width and height | `horizontal_focus_section` and `vertical_focus_section` | 35% and 35% |
-| Width and height without eye tracking | `horizontal_fixed_section` and `vertical_fixed_section` | 50% and 45% |
-| Transition thickness | `smoothen_focus_view_edges` | 20% |
-| Enable eye tracking | `follow_gaze` | on |
-
-- Right Ctrl + F1 turns eye tracking on or off while you play. You can turn this hotkey off in the settings app.
-- Right Ctrl + F2 opens the mod's settings in the headset. See [Settings in the headset](#settings-in-the-headset).
-- Serious problems found at game start, such as Pimax foveated rendering turned on or an unsupported game build, also
-  show in a Windows message box. The game keeps running.
-
-### Settings in the headset
-
-Right Ctrl + F2 opens a panel with the settings that work while the game runs. Changes show at once.
-
-- **Rendering** looks like the DLSS page of the settings app. It turns NVIDIA Multi-View Rendering, NVIDIA DLSS
-  and NVIDIA DLSS5 on or off, and has the DLSS preset and mode of the focus and the periphery. With DLSS off, the game's
-  own TAA comes back. Multi-View Rendering and DLSS come back on only in a game started with them. With quad views off,
-  the modes change only in a game started with DLSS upscaling. The right column shows whether quad views run and in
-  which preset, what DLSS does now, and a to-scale preview of the left eye: the outer view and the focus area while you
-  look straight ahead, with the pixels rendered per eye.
-- **Eye tracking** turns eye tracking and the gaze ring on or off, and sets the time the focus waits when the tracker
-  loses your eyes, the focus shift with and without eye tracking, and the transition thickness. The right column shows
-  whether the focus follows your gaze.
-- **DLSS5** is there only with [NVIDIA DLSS5](#nvidia-dlss5-alpha) on, in the settings app or on the
-  Rendering tab.
-- **Performance overlay** shows or hides the [performance overlay](#performance-overlay) and sets its layout, position,
-  fade and size.
-
-The arrow keys choose and change an option. Up from the first option goes to the tabs, where Left and Right switch
-tabs. Down from the last option goes to **Save to qvfr.ini** and **Restore**, and down again to **Close**. Enter
-switches an option or presses a button, and Esc closes the panel. You can also use the mouse: move it to point and
-click to switch, choose or drag a bar. A tab with more options than fit scrolls with the arrow keys, the mouse wheel or
-its scroll bar. While the panel is open, the game does not receive these keys or the mouse.
-Changed options are marked with a red dot.
-**Save to qvfr.ini** keeps them, and **Restore** takes them back to `qvfr.ini`.
+Right Ctrl + F2 opens a panel with the settings that work while the game runs. Changes show at once. The arrow keys
+choose and change an option. **Save to qvfr.ini** keeps them, and **Restore** takes them back to `qvfr.ini`.
 
 ## OpenXR or OpenVR
 
@@ -144,7 +106,7 @@ file, `nvngx_dlss.dll`, comes with the mod in `x64\qvfr\`.
   game's TAA while you drive, in a game started with DLSS.
 - The **Status** page shows whether DLSS ran at the last game start, and if not, why.
 
-## NVIDIA DLSS5 (alpha)
+## NVIDIA DLSS5
 
 DLSS5 is NVIDIA's neural rendering model. It reworks the light and materials of the finished image, in the focus and
 in the outer view. It works on the DLSS image and uses its motion vectors and depth. Turning DLSS5 on also turns DLSS
@@ -167,12 +129,13 @@ on, and turning DLSS off also turns DLSS5 off.
 
 Right Ctrl + F3 shows or hides a panel that moves with your head, on both VR APIs. A tile shows the frame rate against
 the headset's refresh rate in green, yellow or red. The full overlay adds the average and the dropped frames since the
-overlay opened, the clock, and a GPU and a CPU column with the frame times and a graph of the last frames, the load,
-the GPU's temperature and clock (NVIDIA), video memory, memory, and the load of each processor core with the busiest
-one's, and the cost of DLSS and DLSS5 when they are on. The minimal one shows the frame rate and the GPU and CPU frame
-times, each with a small graph of the last frames. The graphs' bars are green, yellow or red by their share of the frame
-budget. With eye tracking it fades while you look elsewhere. The **Performance overlay** page of the settings app shows it from the start, picks the full or minimal
-overlay and its place (bottom, top, left or right), turns the fade on or off and sets its size.
+overlay opened, the clock, and a GPU and a CPU column with the frame times and a graph of the last frames, the load, the
+GPU's temperature and clock (NVIDIA), video memory, memory, and the load of each processor core with the busiest one's,
+and the cost of DLSS and DLSS5 when they are on. The minimal one shows the frame rate and the GPU and CPU frame times,
+each with a small graph of the last frames. The graphs' bars are green, yellow or red by their share of the frame
+budget. With eye tracking it fades while you look elsewhere. The **Performance overlay** page of the settings app shows
+it from the start, picks the full or minimal overlay and its place (bottom, top, left or right), turns the fade on or
+off and sets its size.
 
 ## Requirements
 
@@ -232,22 +195,3 @@ includes OpenComposite unmodified, under the GPLv3. THIRD_PARTY.md and `x64\qvfr
 source code. The mod includes NVIDIA DLSS unmodified, under the NVIDIA RTX SDKs License. The license text is in
 `x64\qvfr\licenses\nvidia-rtx-sdks-LICENSE.txt`. The mod does not include NVIDIA's DLSS5 model, `nvngx_dlssnr.dll`.
 NVIDIA and DLSS are trademarks of NVIDIA Corporation. NVIDIA does not sponsor or endorse this mod.
-
-Thanks to Matthieu Bucchianeri for Quad-Views-Foveated. The mod follows its settings and its focus edge. Thanks also to
-the OpenComposite project.
-
-Thanks to Dan Suzuki for the inspiration. His [LMU Quad View mod](https://github.com/DSuzuki35/LMU-Quad-View-Mod) showed
-that this is possible today.
-
-## Building from source
-
-You need Windows, Visual Studio with the MSVC x64 tools, CMake 3.28 or newer, and Ninja. All dependencies are in
-`third_party/`, except the NVIDIA DLSS SDK. `tools\fetch_dlss_sdk.ps1` downloads it from NVIDIA. The release zip needs
-the SDK.
-
-```
-.\tools\fetch_dlss_sdk.ps1   # downloads the NVIDIA DLSS SDK files; without them the proxy has no DLSS
-.\build.ps1                  # Release build; .\build.ps1 -Config Debug makes a debug build
-.\tools\package.ps1          # makes the release zip in dist\
-.\tools\install_proxy.ps1    # developer install into the Steam game folder, with a backup of the original DLL
-```
