@@ -54,9 +54,10 @@ int RunSelfTest(const fs::path& dir) {
     Expect(s.quad && s.openxr && s.preset == 1 && !s.Custom(), "default ini: quad, openxr, balanced, no overrides");
     Expect(Near(s.peripheral, 0.5f) && Near(s.focusX, 0.35f) && Near(s.fixedY, 0.45f) && Near(s.focusMultiplier, 1.0f),
           "default ini: balanced values");
-    Expect(s.gazeKey == 0x75 && s.benchKey == 0 && s.outerKey == 0 && s.warningBox, "default ini: player hotkeys");
+    Expect(s.gazeKey == 0x70 && s.benchKey == 0 && s.shotKey == 0 && s.warningBox, "default ini: player hotkeys");
     Expect(!s.dlss && !s.dlssUpscale && s.dlssPreset == "k" && s.dlssOuterPreset == "f" && s.dlssFocusPreset == "k" &&
-               s.dlaaKey == 0 && ini.GetOr("dlaa", "auto_exposure", "") == "" && ini.GetOr("dlaa", "exposure", "") == "",
+               ini.GetOr("dlaa", "key", "") == "0" && ini.GetOr("dlaa", "auto_exposure", "") == "" &&
+               ini.GetOr("dlaa", "exposure", "") == "",
            "default ini: DLSS off, preset K, the periphery F, no fixed exposure, no DLSS hotkeys");
     Expect(s.mvr, "default ini: NVIDIA Multi-View Rendering on");
     {
@@ -163,6 +164,22 @@ int RunSelfTest(const fs::path& dir) {
     Expect(!s.nr && Near(s.nrIntensity, 1) && Near(s.nrStrength, 1) && s.nrStyle == 0 && s.nrPreset == 0 &&
                s.nrAutoMask && s.nrOuter && s.nrOuterStep == 2 && Near(s.nrOuterArea, 1) && !s.nrOuterSeparate,
            "default ini: DLSS5 off, the proxy's defaults (outer on at 1/2)");
+    {
+        IniFile d = ini;
+        d.Set("dlaa", "key", "0x70");
+        d.Set("debug", "cull_key", "0x73");
+        WriteHotkey(d, "debug", "gaze_key", 0);
+        Expect(Read(d).gazeKey == 0 && d.GetOr("dlaa", "key", "") == "0x70", "hotkey off: the tester keys stay");
+        WriteHotkey(d, "debug", "gaze_key", kGazeHotkey);
+        Expect(Read(d).gazeKey == 0x70 && d.GetOr("dlaa", "key", "") == "0" &&
+                   d.GetOr("debug", "cull_key", "") == "0x73",
+               "hotkey on: only the tester key on the same key is off");
+        WriteHotkey(d, "benchmark", "key", kBenchHotkey);
+        WriteHotkey(d, "quad", "shot_key", kShotHotkey);
+        const Settings n = Read(d);
+        Expect(n.shotKey == 0x73 && n.benchKey == 0x74 && d.GetOr("debug", "cull_key", "") == "0",
+               "screenshot F4, benchmark F5");
+    }
     {
         IniFile d = ini;
         WriteNr(d, true);

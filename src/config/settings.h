@@ -11,6 +11,9 @@
 
 namespace qvfr::config {
 
+// Hotkeys with right Ctrl (VK codes): eye tracking F1, screenshot F4, benchmark F5.
+constexpr int kGazeHotkey = 0x70, kShotHotkey = 0x73, kBenchHotkey = 0x74;
+
 struct Settings {
     hud::Settings fpsHud;
     bool openxrLayer = true;
@@ -27,7 +30,7 @@ struct Settings {
     float smoothen = 0.2f;
     bool followGaze = true;
     float gazeHoldS = 0.6f;
-    int gazeKey = 0x75, gazeMod = 0xA3;
+    int gazeKey = kGazeHotkey, gazeMod = 0xA3;
     bool warningBox = true;
     bool overlay = false;  // [debug] overlay: the gaze and the blend edges drawn in the game
     // [mvr] (docs/mvr.md): NVIDIA Multi-View Rendering of the focus views in outer's passes
@@ -53,8 +56,7 @@ struct Settings {
     // Testers
     bool csvAlways = false;
     int benchKey = 0;
-    int overlayKey = 0, freezeKey = 0, outerKey = 0, clonesKey = 0, shotKey = 0, cullKey = 0, sunKey = 0,
-        taaKey = 0, dlaaKey = 0;
+    int shotKey = 0;
 
     bool Custom() const { return givenPeripheral || givenFocusX || givenFocusY || givenFixedX || givenFixedY; }
 };
@@ -89,6 +91,8 @@ void WriteDlssPreset(IniFile& ini, DlssView view, const std::string& preset);
 void WriteQuad(IniFile& ini, bool on);
 // DLSS5 on ([nr] mode=final, and DLSS on when it was off; a DLSS mode already chosen stays) or off ([nr] mode=off).
 void WriteNr(IniFile& ini, bool on);
+// A hotkey of the Debug card on (`vk`) or off (0). A tester key of the ini on the same key is turned off with it.
+void WriteHotkey(IniFile& ini, const char* sec, const char* key, int vk);
 
 // Keys that only take effect at the next game start (the rest work while the game runs, about 1 s after saving).
 struct KeyRef {

@@ -53,7 +53,7 @@ struct Config {
     bool gpuTiming = true;            // GPU timestamps per frame phase (frames.csv, benchmark summary, stats)
     // [benchmark]
     int benchKeyMod = VK_RCONTROL;    // modifier key (VK code, 0 = none)
-    int benchKey = 0;                 // start and abort key (testers: VK_F9; 0 = no hotkey, as for players)
+    int benchKey = 0;                 // start and abort key (testers: VK_F5; 0 = no hotkey, as for players)
     float benchDelayS = 5.0f;         // from key press to recording start (time to settle)
     float benchDurationS = 30.0f;     // recording length
     bool benchFreezePose = true;      // constant head pose for the game while recording
@@ -81,7 +81,7 @@ struct Config {
     bool probeEngine = true;          // probe: hooks in the game engine (eye tasks, builder)
     bool probeD3D = true;             // probe: hooks in the D3D11 immediate context (draw and copy counters)
     int shotKeyMod = VK_RCONTROL;     // quad: shot of the four views (PNG + pixel differences), modifier (0 = none)
-    int shotKey = 0;                  // quad: shot key (testers: VK_F10; 0 = no hotkey)
+    int shotKey = 0;                  // quad: shot key (testers: VK_F4; 0 = no hotkey)
     float shotAutoS = 0.0f;           // quad: > 0 = one shot this many seconds after the first frame with focus groups
     bool shotFull = false;            // quad: shot PNGs at full resolution (else half)
     float shotBenchS = 0.0f;          // quad: > 0 = a shot every this many seconds of each benchmark recording
@@ -121,15 +121,15 @@ struct Config {
     int outerKeyMod = VK_RCONTROL;    // quad <-> outer only: the focus groups do not run, SteamVR gets outer alone
     int outerKey = 0;                 // testers: VK_F11
     int gazeKeyMod = VK_RCONTROL;     // focus window: follow the gaze (DFR) <-> fixed (FFR)
-    int gazeKey = VK_F6;
+    int gazeKey = VK_F1;
     // Clones of the engine's eye-size targets (M7.3, M7.4): 1 = on at start; the hotkey switches.
     bool clones = true;
     int clonesKeyMod = VK_RCONTROL;
-    int clonesKey = 0;                // testers: VK_F5
+    int clonesKey = 0;                // testers: VK_F10
     // Focus culling (M9.3): the focus groups draw a scene set culled for the focus window; the hotkey switches.
     bool focusCull = true;
     int cullKeyMod = VK_RCONTROL;
-    int cullKey = 0;                  // testers: VK_F4
+    int cullKey = 0;                  // testers: VK_F9
     // The game's sampler descriptions in the log (samplers.h). [debug] sampler_log; a change needs a restart.
     bool samplerLog = true;
     // Crepuscular rays and lens flares of the focus views taken from outer (sun_fx.h); the hotkey switches.
@@ -328,7 +328,7 @@ struct Config {
                                       // diagnostic: DLSS 310.9 preset K ignores it)
     bool dlaaSkipLocks = true;        // skip the engine's TAA locks pass while DLAA replaces the resolve
     int dlaaKeyMod = VK_RCONTROL;     // DLAA <-> the game's TAA (A/B comparison)
-    int dlaaKey = 0;                  // testers: VK_F1 (F4 is focus culling in quad mode)
+    int dlaaKey = 0;                  // testers: VK_F6
     // Pixels DLSS must not keep in its history (it smears changing digits, dlaa-plan D4 tests 2-7): 0 nothing, 1 displays
     // and mirrors (stencil 0x88xx), 2 also the rest of the player's car (0x80xx). They take the current frame alone in
     // the displays pass after DLSS (dlaa.cpp DisplaysNow); with DLAA and display_pass=0 the game's TAA instead.

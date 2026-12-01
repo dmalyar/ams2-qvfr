@@ -71,15 +71,14 @@ settings app shows them as percentages, the multiplier times 100.
 | Transition thickness | `smoothen_focus_view_edges` | 20% |
 | Enable eye tracking | `follow_gaze` | on |
 
-- Right Ctrl + F6 turns eye tracking on or off while you play. You can turn this hotkey off in the settings app.
+- Right Ctrl + F1 turns eye tracking on or off while you play. You can turn this hotkey off in the settings app.
 - Right Ctrl + F2 opens the mod's settings in the headset. See [Settings in the headset](#settings-in-the-headset).
 - Serious problems found at game start, such as Pimax foveated rendering turned on or an unsupported game build, also
   show in a Windows message box. The game keeps running.
 
 ### Settings in the headset
 
-Right Ctrl + F2 opens a panel with the settings that work while the game runs, with or without Debug hotkeys. Changes
-show at once.
+Right Ctrl + F2 opens a panel with the settings that work while the game runs. Changes show at once.
 
 - **Rendering** looks like the Rendering card of the settings app. It turns NVIDIA Multi-View Rendering, NVIDIA DLSS
   and NVIDIA DLSS5 on or off, and has the DLSS preset and mode of the focus and the periphery. With DLSS off, the game's
@@ -141,7 +140,8 @@ file, `nvngx_dlss.dll`, comes with the mod in `x64\qvfr\`.
   trails behind changing digits. `[dlaa] cockpit_taa` in `qvfr.ini` sets where this applies. The default, 1, covers the
   displays and mirrors, 0 uses DLSS everywhere, and 2 also covers the rest of your car. `[dlaa] display_pass=0` gives
   the displays and mirrors the game's TAA instead.
-- **Hotkeys.** With **Debug hotkeys** on, right Ctrl + F1 switches between DLSS and the game's TAA while you drive.
+- **Comparing.** The **Rendering** tab of the settings in the headset (right Ctrl + F2) switches between DLSS and the
+  game's TAA while you drive, in a game started with DLSS.
 - The **Status** page shows whether DLSS ran at the last game start, and if not, why.
 
 ## NVIDIA DLSS5 (alpha)
@@ -206,23 +206,15 @@ overlay and its place (bottom, top, left or right), turns the fade on or off and
 
 Turn these options on in the **Debug** section of the **Settings** page:
 
-- **Benchmark hotkey right Ctrl + F9.** It freezes the head pose and records the frame times. A 5 second countdown comes
+- **Benchmark hotkey right Ctrl + F5.** It freezes the head pose and records the frame times. A 5 second countdown comes
   first, so keep your head still. Recording takes 30 seconds, with beeps at the start and the end. The results go to
   `x64\qvfr\bench\`.
 - **Frame timing CSV for the whole session.** It records the same timings for the whole drive in `x64\qvfr\bench\`.
 - **Show the gaze in the game**, in the Eye tracking section. It draws a white ring where you look. The focus edges show
   in red where the blend starts and in green where the image is fully sharp.
-- **Debug hotkeys.** With them on, these keys work with right Ctrl while you drive:
-  - F1 switches between DLSS and the game's TAA.
-  - F4 turns focus culling on or off.
-  - F5 turns clones on or off.
-  - F7 freezes the gaze.
-  - F8 turns the gaze ring and the focus edges on or off.
-  - F10 saves a screenshot of the views.
-  - F11 switches between quad views and the outer view alone.
+- **Screenshot hotkey right Ctrl + F4.** It saves the views of both eyes as PNG files in `x64\qvfr\shots\`.
 
-  F2 (the settings in the headset) and F3 (the performance overlay) work without them. The switch between the focus's own sun
-  effects and those of the outer view has a hotkey only in `qvfr.ini` (`[debug] sun_effects_key`).
+Other hotkeys for testing, off by default, can be set in the `[debug]` and `[dlaa]` sections of `qvfr.ini`.
 
 ### Issue reporting
 

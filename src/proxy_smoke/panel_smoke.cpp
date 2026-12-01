@@ -219,7 +219,7 @@ int RunPanel() {
         {
             V v = base(1);
             v.rows.push_back(row(R::Toggle, "Eye tracking", "ON", -1, true, "Off: the sharp area stays straight ahead."));
-            v.rows.back().keys = {"Right Ctrl", "F6"};
+            v.rows.back().keys = {"Right Ctrl", "F1"};
             v.rows.push_back(row(R::Toggle, "Show the gaze", "OFF", -1, false,
                                  "A white ring where you look. Red where the focus starts to blend in, green where it is sharp"));
             v.rows.push_back(row(R::Value, "Hold the last gaze", "0.6 s", 0.3f, false,

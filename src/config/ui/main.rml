@@ -279,15 +279,6 @@
                 <div class="cbody">
                     <div class="row">
                         <div class="label">
-                            <div class="name">Hotkey right Ctrl + F6</div>
-                            <div class="desc">Turns eye tracking on or off while you play</div>
-                        </div>
-                        <div class="control">
-                            <div class="switch"><input type="checkbox" data-checked="gaze_hotkey"/><div class="knob"/></div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="label">
                             <div class="name">Show serious problems at game start</div>
                             <div class="desc">In a message box, for example Pimax LibMagic loaded or an unsupported game build. The log always has them too</div>
                         </div>
@@ -306,20 +297,29 @@
                     </div>
                     <div class="row">
                         <div class="label">
-                            <div class="name">Benchmark hotkey right Ctrl + F9</div>
-                            <div class="desc">Freezes the head pose and records a measurement</div>
+                            <div class="name">Eye tracking hotkey right Ctrl + {{ gaze_hotkey_key }}</div>
+                            <div class="desc">Turns eye tracking on or off while you play</div>
                         </div>
                         <div class="control">
-                            <div class="switch"><input type="checkbox" data-checked="bench"/><div class="knob"/></div>
+                            <div class="switch"><input type="checkbox" data-checked="gaze_hotkey"/><div class="knob"/></div>
                         </div>
                     </div>
                     <div class="row">
                         <div class="label">
-                            <div class="name">Debug hotkeys</div>
-                            <div class="desc">Right Ctrl + F4 focus culling, F5 clones, F7 freeze the gaze, F8 gaze ring and focus edges, F10 screenshot, F11 periphery only, F1 DLSS or the game's TAA. The settings in the headset (right Ctrl + F2) and the performance overlay (right Ctrl + F3) work without them</div>
+                            <div class="name">Screenshot hotkey right Ctrl + {{ shot_hotkey_key }}</div>
+                            <div class="desc">Saves the views of both eyes as PNG files in x64\qvfr\shots\</div>
                         </div>
                         <div class="control">
-                            <div class="switch"><input type="checkbox" data-checked="debug_keys"/><div class="knob"/></div>
+                            <div class="switch"><input type="checkbox" data-checked="shot_hotkey"/><div class="knob"/></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label">
+                            <div class="name">Benchmark hotkey right Ctrl + {{ bench_hotkey_key }}</div>
+                            <div class="desc">Freezes the head pose and records a measurement</div>
+                        </div>
+                        <div class="control">
+                            <div class="switch"><input type="checkbox" data-checked="bench_hotkey"/><div class="knob"/></div>
                         </div>
                     </div>
                     <div class="note"><span class="note-quiet">Everything else is in qvfr.ini; its comments explain each key</span></div>

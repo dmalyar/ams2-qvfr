@@ -22,7 +22,7 @@ void OnFrameStart();  // WaitGetPoses entry (render thread): hotkey, live settin
 // Quad eye groups (render thread): 0 outer L, 1 outer R, 2 focus L, 3 focus R; each gets its own DLSS history.
 void BeginGroup(int group);
 void EndGroup();
-// Quad frame start: true in a shot frame (right Ctrl + F10); each view's TAA resolve is then measured once (log).
+// Quad frame start: true in a shot frame ([quad] shot_key); each view's TAA resolve is then measured once (log).
 void SetShotFrame(bool shot);
 // DLAA's frame counter (advanced in OnFrameStart; mvr_motion keys outer's copies by it).
 uint64_t Frame();

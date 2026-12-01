@@ -522,30 +522,26 @@ void BindModel(Rml::Context* ctx) {
         if (p != g.s.fpsHud.position) Set("fps_hud", "position", hud::kPositionNames[p]);
     });
     toggle("follow", [] { return g.s.followGaze; }, [](bool on) { Set("quad", "follow_gaze", on ? "1" : "0"); });
-    toggle("gaze_hotkey", [] { return g.s.gazeKey != 0; }, [](bool on) { Set("debug", "gaze_key", on ? "0x75" : "0"); });
+    // The hotkeys of the Debug card; the label has the key of the ini, or the one that turning it on sets.
+    auto hotkey = [&](const char* name, int Settings::* field, const char* sec, const char* key, int vk) {
+        c.BindFunc(name, [field](Rml::Variant& v) { v = g.s.*field != 0; },
+                   [field, sec, key, vk](const Rml::Variant& v) {
+                       const bool on = v.Get<bool>();
+                       if (on == (g.s.*field != 0)) return;
+                       WriteHotkey(g.ini, sec, key, on ? vk : 0);
+                       Changed();
+                   });
+        c.BindFunc(std::string(name) + "_key", [field, vk](Rml::Variant& v) {
+            const int k = g.s.*field ? g.s.*field : vk;
+            v = k >= VK_F1 && k <= VK_F24 ? Fmt("F%d", k - VK_F1 + 1) : Fmt("key 0x%02X", k);
+        });
+    };
+    hotkey("gaze_hotkey", &Settings::gazeKey, "debug", "gaze_key", kGazeHotkey);
+    hotkey("bench_hotkey", &Settings::benchKey, "benchmark", "key", kBenchHotkey);
+    hotkey("shot_hotkey", &Settings::shotKey, "quad", "shot_key", kShotHotkey);
     toggle("gaze_overlay", [] { return g.s.overlay; }, [](bool on) { Set("debug", "overlay", on ? "1" : "0"); });
     toggle("warning_box", [] { return g.s.warningBox; }, [](bool on) { Set("log", "warning_box", on ? "1" : "0"); });
     toggle("csv", [] { return g.s.csvAlways; }, [](bool on) { Set("timing", "csv_always", on ? "1" : "0"); });
-    toggle("bench", [] { return g.s.benchKey != 0; }, [](bool on) { Set("benchmark", "key", on ? "0x78" : "0"); });
-    toggle("debug_keys",
-           [] {
-               return g.s.overlayKey || g.s.freezeKey || g.s.outerKey || g.s.clonesKey || g.s.shotKey || g.s.cullKey ||
-                      g.s.taaKey || g.s.dlaaKey;
-           },
-           [](bool on) {
-               g.ini.Set("dlaa", "key", on ? "0x70" : "0");
-               // Right Ctrl + F2 is the settings panel in the headset ([panel] key) and F3 the performance overlay
-               // ([fps_hud] key), both always on: focus TAA history and sun effects only in the ini.
-               g.ini.Set("debug", "taa_views_key", "0");
-               g.ini.Set("debug", "sun_effects_key", "0");
-               g.ini.Set("debug", "cull_key", on ? "0x73" : "0");
-               g.ini.Set("debug", "clones_key", on ? "0x74" : "0");
-               g.ini.Set("debug", "freeze_key", on ? "0x76" : "0");
-               g.ini.Set("debug", "overlay_key", on ? "0x77" : "0");
-               g.ini.Set("quad", "shot_key", on ? "0x79" : "0");
-               g.ini.Set("debug", "outer_key", on ? "0x7A" : "0");
-               Changed();
-           });
     c.BindFunc("hold_tenths", [](Rml::Variant& v) { v = (int)std::lround(g.s.gazeHoldS * 10); },
                [](const Rml::Variant& v) {
                    const int t = (int)std::lround(VarFloat(v));

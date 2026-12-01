@@ -114,7 +114,7 @@ Settings Read(const IniFile& ini) {
     s.smoothen = Clamp(ParseFloat(ini.GetOr("quad", "smoothen_focus_view_edges", ""), 0.2f), 0, 0.5f);
     s.followGaze = ParseInt(ini.GetOr("quad", "follow_gaze", ""), 1) != 0;
     s.gazeHoldS = Clamp(ParseFloat(ini.GetOr("quad", "gaze_hold_s", ""), 0.6f), 0, 10);
-    s.gazeKey = ParseInt(ini.GetOr("debug", "gaze_key", ""), 0x75);
+    s.gazeKey = ParseInt(ini.GetOr("debug", "gaze_key", ""), kGazeHotkey);
     s.gazeMod = ParseInt(ini.GetOr("debug", "gaze_modifier", ""), 0xA3);
     s.warningBox = ParseInt(ini.GetOr("log", "warning_box", ""), 1) != 0;
     s.overlay = ParseInt(ini.GetOr("debug", "overlay", ""), 0) != 0;
@@ -148,15 +148,7 @@ Settings Read(const IniFile& ini) {
     s.nrOuterSeparate = ini.GetOr("nr", "outer_atlas", "shared") == "separate";
     s.csvAlways = ParseInt(ini.GetOr("timing", "csv_always", ""), 0) != 0;
     s.benchKey = ParseInt(ini.GetOr("benchmark", "key", ""), 0);
-    s.overlayKey = ParseInt(ini.GetOr("debug", "overlay_key", ""), 0);
-    s.freezeKey = ParseInt(ini.GetOr("debug", "freeze_key", ""), 0);
-    s.outerKey = ParseInt(ini.GetOr("debug", "outer_key", ""), 0);
-    s.clonesKey = ParseInt(ini.GetOr("debug", "clones_key", ""), 0);
-    s.cullKey = ParseInt(ini.GetOr("debug", "cull_key", ""), 0);
-    s.sunKey = ParseInt(ini.GetOr("debug", "sun_effects_key", ""), 0);
-    s.taaKey = ParseInt(ini.GetOr("debug", "taa_views_key", ""), 0);
     s.shotKey = ParseInt(ini.GetOr("quad", "shot_key", ""), 0);
-    s.dlaaKey = ParseInt(ini.GetOr("dlaa", "key", ""), 0);
     return s;
 }
 
@@ -220,6 +212,18 @@ void WriteQuad(IniFile& ini, bool on) {
 void WriteNr(IniFile& ini, bool on) {
     ini.Set("nr", "mode", on ? "final" : "off");
     if (on && !Read(ini).dlss) WriteDlss(ini, true);
+}
+
+void WriteHotkey(IniFile& ini, const char* sec, const char* key, int vk) {
+    static constexpr const char* kTesterKeys[][2] = {
+        {"dlaa", "key"},          {"debug", "cull_key"},  {"debug", "clones_key"},      {"debug", "freeze_key"},
+        {"debug", "overlay_key"}, {"debug", "outer_key"}, {"debug", "taa_views_key"}, {"debug", "sun_effects_key"},
+    };
+    for (const auto& t : kTesterKeys)
+        if (vk && ParseInt(ini.GetOr(t[0], t[1], ""), 0) == vk) ini.Set(t[0], t[1], "0");
+    char v[16] = "0";
+    if (vk) snprintf(v, sizeof(v), "0x%02X", vk);
+    ini.Set(sec, key, v);
 }
 
 void WritePreset(IniFile& ini, int preset) {

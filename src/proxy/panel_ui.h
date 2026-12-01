@@ -22,7 +22,7 @@ struct Row {
     std::string desc;                  // a short text after the label, on its line ("The sharp area you look at.")
     std::string value;                 // Value: as shown ("0.50", "0.6 s")
     std::string hint;                  // a short description under the row, in a smaller font
-    std::vector<std::string> keys;     // keycaps after the hint ("Right Ctrl", "F6")
+    std::vector<std::string> keys;     // keycaps after the hint ("Right Ctrl", "F1")
     std::string caption;               // a line under the row, right-aligned ("1811 x 1517, no upscaling")
     float fill = -1;                   // Value: 0..1, a bar left of the value (click or drag it); < 0 none
     bool on = false;                   // Toggle: switched on (a switch as in the settings app)

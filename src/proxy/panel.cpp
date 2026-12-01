@@ -91,8 +91,7 @@ struct Item {
     const char* desc = nullptr;          // after the label, on its line
     const char* optLabel = nullptr;      // Choice: before the options
     bool tiles = false;                  // Choice: DLSS's mode tiles (kScales), without the label line
-    const char* key1 = nullptr;          // a hotkey after the hint, as keycaps
-    const char* key2 = nullptr;
+    bool gazeKey = false;                // [debug] gaze_key after the hint, as keycaps
     const char* logName = nullptr;       // in the log instead of the label (a label that needs its heading)
 };
 
@@ -187,13 +186,12 @@ std::vector<Item> MakeItems() {
         Item it{et, R::Toggle, "Eye tracking", "Off: the sharp area stays straight ahead.", Src::Switch};
         it.sw = "follow_gaze";
         it.need = NeedQuad;
-        it.key1 = "Right Ctrl";
-        it.key2 = "F6";
+        it.gazeKey = true;
         v.push_back(it);
         it.label = "Show the gaze";
         it.hint = "A white ring where you look. Red where the focus starts to blend in, green where it is sharp";
         it.sw = "gaze_overlay";
-        it.key1 = it.key2 = nullptr;
+        it.gazeKey = false;
         v.push_back(it);
     }
     v.push_back(WithRange(LiveItem(et, R::Value, "Hold the last gaze",
@@ -1086,8 +1084,9 @@ V Picture() {
             }
         }
         if (it->hint) r.hint = it->hint;
-        for (const char* k : {it->key1, it->key2})
-            if (k) r.keys.push_back(k);
+        if (const Config& c = Cfg();
+            it->gazeKey && c.gazeKeyMod == VK_RCONTROL && c.gazeKey >= VK_F1 && c.gazeKey <= VK_F24)
+            r.keys = {"Right Ctrl", "F" + std::to_string(c.gazeKey - VK_F1 + 1)};
         if (it->tiles && Unavailable(*it) && Cfg().dlaa) r.hint = "Changes only in a game started with DLSS upscaling";
         if ((it->need & NeedNrFiles) && !NrFiles())
             r.hint = "Needs NVIDIA's model nvngx_dlssnr.dll in x64\\qvfr: see NVIDIA DLSS5 in the settings app";
