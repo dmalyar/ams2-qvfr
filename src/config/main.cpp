@@ -504,8 +504,7 @@ void BindModel(Rml::Context* ctx) {
         });
     };
     toggle("quad", [] { return g.s.quad; }, [](bool on) {
-        g.ini.Set("quad", "mode", on ? "quad" : "off");
-        SyncDlssMode(g.ini);  // quad views and stereo have their own DLSS modes
+        WriteQuad(g.ini, on);
         Changed();
     });
     toggle("fps_enabled", [] { return g.s.fpsHud.enabled; }, [](bool on) { Set("fps_hud", "enabled", on ? "1" : "0"); });

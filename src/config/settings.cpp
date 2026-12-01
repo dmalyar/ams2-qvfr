@@ -55,6 +55,16 @@ void KeepScale(IniFile& ini, const char* key, float shown) {
     if (stored < shown - 0.001f || stored > shown + 0.001f) ini.Set("dlaa", key, Num(shown));
 }
 
+// The modes shown for the layout in use stay in the ini.
+void KeepScales(IniFile& ini, const Settings& s) {
+    if (s.quad) {
+        KeepScale(ini, "outer_render_scale", s.dlssOuterScale);
+        KeepScale(ini, "focus_render_scale", s.dlssFocusScale);
+    } else {
+        KeepScale(ini, "render_scale", s.dlssScale);
+    }
+}
+
 // A preset key as the GUI shows it; "default" is NVIDIA's choice for DLAA, which is K.
 std::string PresetOf(const IniFile& ini, const char* key, const std::string& fallback) {
     const std::string p = ini.GetOr("dlaa", key, "");
@@ -176,14 +186,7 @@ void WriteDlss(IniFile& ini, bool on) {
         return;
     }
     const Settings s = Read(ini);
-    if (s.dlss) {
-        if (s.quad) {
-            KeepScale(ini, "outer_render_scale", s.dlssOuterScale);
-            KeepScale(ini, "focus_render_scale", s.dlssFocusScale);
-        } else {
-            KeepScale(ini, "render_scale", s.dlssScale);
-        }
-    }
+    if (s.dlss) KeepScales(ini, s);
     ini.Set("dlaa", "mode", "off");
     ini.Set("nr", "mode", "off");
 }
@@ -207,8 +210,11 @@ void WriteDlssPreset(IniFile& ini, DlssView view, const std::string& preset) {
     ini.Set("dlaa", view == DlssView::Stereo ? "preset" : view == DlssView::Focus ? "focus_preset" : "outer_preset", preset);
 }
 
-void SyncDlssMode(IniFile& ini) {
-    if (Read(ini).dlssUpscale && !Upscales(ini, true)) ini.Set("dlaa", "mode", "dlaa");
+void WriteQuad(IniFile& ini, bool on) {
+    const Settings s = Read(ini);
+    if (s.dlss && s.quad != on) KeepScales(ini, s);
+    ini.Set("quad", "mode", on ? "quad" : "off");
+    if (s.dlss) ini.Set("dlaa", "mode", Upscales(ini, s.dlssUpscale) ? "dlss" : "dlaa");
 }
 
 void WriteNr(IniFile& ini, bool on) {

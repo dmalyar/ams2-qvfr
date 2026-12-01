@@ -84,8 +84,9 @@ void WriteDlss(IniFile& ini, bool on);
 // One view's mode. The mode key follows: dlaa when nothing is upscaled any more, else dlss.
 void WriteDlssScale(IniFile& ini, DlssView view, float scale);
 void WriteDlssPreset(IniFile& ini, DlssView view, const std::string& preset);
-// After [quad] mode changed: other scales apply now; dlss becomes dlaa when they upscale nothing.
-void SyncDlssMode(IniFile& ini);
+// Quad views on or off. Each layout has its own DLSS modes: the one left keeps the modes shown, and the other one's
+// decide between dlss and dlaa.
+void WriteQuad(IniFile& ini, bool on);
 // DLSS5 on ([nr] mode=final, and DLSS on when it was off; a DLSS mode already chosen stays) or off ([nr] mode=off).
 void WriteNr(IniFile& ini, bool on);
 

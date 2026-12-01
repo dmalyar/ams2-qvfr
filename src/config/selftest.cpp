@@ -137,9 +137,28 @@ int RunSelfTest(const fs::path& dir) {
         d.LoadText("[quad]\nmode=off\n[dlaa]\nmode=dlss\nrender_scale=0.58\nouter_render_scale=1.0\nfocus_render_scale=1.0\n");
         n = Read(d);
         Expect(DlssModeIndex(n.dlssScale) == 2, "stereo: render_scale");
-        d.Set("quad", "mode", "quad");
-        SyncDlssMode(d);
+        WriteQuad(d, true);
         Expect(d.GetOr("dlaa", "mode", "") == "dlaa", "quad views on with nothing to upscale: mode=dlaa");
+        WriteQuad(d, false);
+        Expect(d.GetOr("dlaa", "mode", "") == "dlss" && DlssModeIndex(Read(d).dlssScale) == 2,
+               "quad views off again: the stereo mode comes back");
+        d.LoadText("[quad]\nmode=quad\n[dlaa]\nmode=dlss\nrender_scale=1.0\nouter_render_scale=0.33\n"
+                   "focus_render_scale=1.0\n");
+        WriteQuad(d, false);
+        Expect(d.GetOr("dlaa", "mode", "") == "dlaa", "quad views off, DLAA in stereo: mode=dlaa");
+        WriteDlss(d, false);
+        WriteDlss(d, true);
+        WriteQuad(d, true);
+        n = Read(d);
+        Expect(n.dlssUpscale && Near(n.dlssOuterScale, 0.33f) && Near(n.dlssFocusScale, 1),
+               "quad views on again: their modes come back");
+        d.LoadText("[quad]\nmode=quad\n[dlaa]\nmode=dlaa\nrender_scale=1.0\nouter_render_scale=0.5\n");
+        WriteQuad(d, false);
+        WriteQuad(d, true);
+        Expect(d.GetOr("dlaa", "mode", "") == "dlaa", "DLAA in quad views stays, not the old scales");
+        d.LoadText("[quad]\nmode=quad\n[dlaa]\nmode=off\nouter_render_scale=0.5\n");
+        WriteQuad(d, false);
+        Expect(d.GetOr("dlaa", "mode", "") == "off" && d.GetOr("quad", "mode", "") == "off", "DLSS off stays off");
     }
     Expect(!s.nr && Near(s.nrIntensity, 1) && Near(s.nrStrength, 1) && s.nrStyle == 0 && s.nrPreset == 0 &&
                s.nrAutoMask && s.nrOuter && s.nrOuterStep == 2 && Near(s.nrOuterArea, 1) && !s.nrOuterSeparate,
