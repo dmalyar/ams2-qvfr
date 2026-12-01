@@ -59,11 +59,6 @@ The settings app is `x64\qvfr\qvfr_config.exe`. It has these pages:
 - **Files** checks the mod's files, repairs the mod or turns it off.
 - **Log** shows the last log.
 
-### Settings in the headset overlay
-
-Right Ctrl + F2 opens a panel with the settings that work while the game runs. Changes show at once. The arrow keys
-choose and change an option. **Save to qvfr.ini** keeps them, and **Restore** takes them back to `qvfr.ini`.
-
 ## OpenXR or OpenVR
 
 Choose the VR API on the **Settings** page of the settings app, or set `[runtime] path` in `qvfr.ini` to `openxr` or
@@ -125,17 +120,18 @@ on, and turning DLSS off also turns DLSS5 off.
 - **Cost.** DLSS5 takes about 4 ms of GPU time per frame on an RTX 5090, with the outer view at half resolution, which
   is the default.
 
+## Settings in the headset overlay
+
+**Right Ctrl + F2** opens a panel with the settings that work while the game runs. Changes show at once. The arrow keys
+choose and change an option. **Save to qvfr.ini** keeps them, and **Restore** takes them back to `qvfr.ini`.
+
 ## Performance overlay
 
-Right Ctrl + F3 shows or hides a panel that moves with your head, on both VR APIs. A tile shows the frame rate against
+**Right Ctrl + F3** shows or hides a panel that moves with your head, on both VR APIs. A tile shows the frame rate against
 the headset's refresh rate in green, yellow or red. The full overlay adds the average and the dropped frames since the
 overlay opened, the clock, and a GPU and a CPU column with the frame times and a graph of the last frames, the load, the
-GPU's temperature and clock (NVIDIA), video memory, memory, and the load of each processor core with the busiest one's,
-and the cost of DLSS and DLSS5 when they are on. The minimal one shows the frame rate and the GPU and CPU frame times,
-each with a small graph of the last frames. The graphs' bars are green, yellow or red by their share of the frame
-budget. With eye tracking it fades while you look elsewhere. The **Performance overlay** page of the settings app shows
-it from the start, picks the full or minimal overlay and its place (bottom, top, left or right), turns the fade on or
-off and sets its size.
+GPU's temperature and clock (NVIDIA), video memory, memory, and the load of each processor core with the busiest one's, and the cost of DLSS and DLSS5 when they are on. 
+The minimal one shows the frame rate and the GPU and CPU frame times, each with a small graph of the last frames.
 
 ## Requirements
 
