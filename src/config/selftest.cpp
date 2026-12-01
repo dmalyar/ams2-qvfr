@@ -85,7 +85,26 @@ int RunSelfTest(const fs::path& dir) {
         Expect(d.GetOr("dlaa", "mode", "") == "dlss" && DlssModeIndex(n.dlssOuterScale) == 1 && DlssModeIndex(n.dlssFocusScale) == 0,
                "peripheral Quality: mode=dlss, the focus stays DLAA");
         auto ch = ChangedRestartKeys(ini, d);
-        Expect(ch.size() == 2 && ch[0] == "NVIDIA DLSS" && ch[1] == "DLSS mode of the periphery", "a DLSS mode needs a restart");
+        Expect(ch.size() == 2 && ch[0] == "NVIDIA DLSS" && ch[1] == "DLSS mode of the periphery",
+               "started with DLSS off: a DLSS mode needs a restart");
+        IniFile dlaa = ini;
+        WriteDlss(dlaa, true);
+        Expect(LiveDlssModes(Read(dlaa)) && ChangedRestartKeys(dlaa, d).empty(),
+               "quad views started with DLAA: an upscaling mode needs no restart");
+        Expect(ChangedRestartKeys(d, dlaa).empty(), "quad views: back to DLAA needs no restart");
+        IniFile off = dlaa;
+        WriteDlss(off, false);
+        Expect(ChangedRestartKeys(dlaa, off) == std::vector<std::string>{"NVIDIA DLSS"},
+               "quad views started with DLAA: DLSS off needs a restart");
+        IniFile st = dlaa;
+        WriteQuad(st, false);
+        IniFile stUp = st;
+        WriteDlssScale(stUp, DlssView::Stereo, kDlssModes[1].scale);
+        ch = ChangedRestartKeys(st, stUp);
+        Expect(!LiveDlssModes(Read(st)) && ch.size() == 2 && ch[0] == "NVIDIA DLSS" && ch[1] == "DLSS mode",
+               "quad views off, started with DLAA: the first upscaling mode needs a restart");
+        Expect(LiveDlssModes(Read(stUp)) && ChangedRestartKeys(stUp, st).empty(),
+               "quad views off, started with upscaling: DLAA needs no restart");
         WriteDlss(d, false);
         Expect(!Read(d).dlss && !Read(d).dlssUpscale, "DLSS off");
         WriteDlss(d, true);

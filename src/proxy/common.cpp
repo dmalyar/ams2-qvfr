@@ -511,6 +511,7 @@ Config ReadConfig(const fs::path& ini) {
         std::clamp(IniFloat(ini, L"dlaa", L"outer_render_scale", c.dlaaRenderScale), 0.33f, 1.0f);
     c.dlaaFocusRenderScale =
         std::clamp(IniFloat(ini, L"dlaa", L"focus_render_scale", c.dlaaRenderScale), 0.33f, 1.0f);
+    if (c.dlaa && !c.dlaaSr) c.dlaaRenderScale = c.dlaaOuterRenderScale = c.dlaaFocusRenderScale = 1.0f;  // DLAA
     // K: NVIDIA's DLAA default and far cheaper than M in quad views (benchmark: 9.7 against 17.1 ms of GPU time per
     // frame). F is outer's default: about half of K's evaluation time.
     constexpr int kOuterDefaultPreset = 6;  // F
@@ -647,9 +648,11 @@ struct TestScenario {
 };
 const TestScenario kTestScenarios[] = {
     {"as in the ini", [](Config&) {}},
-    // Texture mip bias under DLSS (samplers.h, on by default): the game's textures as before, for shimmer on fences
-    // and foliage in the periphery.
-    {"texture mip bias off", [](Config&) {}, "dlss_mip_bias=0"},
+    // DLSS modes picked while the game runs, in quad views in a game started with DLAA (the first one turns SR on).
+    {"periphery Performance", [](Config&) {}, "dlss_scale_outer=50"},
+    {"periphery Performance, focus Quality", [](Config&) {}, "dlss_scale_outer=50,dlss_scale_focus=67"},
+    {"periphery Ultra performance, focus DLAA", [](Config&) {}, "dlss_scale_outer=33,dlss_scale_focus=100"},
+    {"DLAA in both views", [](Config&) {}, "dlss_scale_outer=100,dlss_scale_focus=100"},
 };
 constexpr int kTestScenarioCount = (int)(sizeof(kTestScenarios) / sizeof(kTestScenarios[0]));
 // The settings any scenario sets, back to the ini's before the next one applies (c.field = ini.field for each; none
@@ -735,17 +738,17 @@ bool ReloadConfig(bool force) {
              n.fixedSectionX != c.fixedSectionX || n.fixedSectionY != c.fixedSectionY,
          "[quad] *_section");
     need(n.probeFrames != c.probeFrames || n.probeEngine != c.probeEngine || n.probeD3D != c.probeD3D, "[quad] probe_*");
-    // A game started with mode=dlss has DLSS SR's hooks: its render scales are live (quad.cpp, sr.cpp), and mode=dlaa
-    // there is a scale of 1. A game started without them needs a restart for SR.
-    need(n.dlaa != c.dlaa || (n.dlaaSr && !c.dlaaSr), "[dlaa] mode");
-    if (!c.dlaaSr) {
+    // Where the render scales are live, mode=dlaa is a scale of 1 (ReadConfig). dlaaSr stays as the game started.
+    const bool liveScales = livecfg::RenderScalesLive(c);
+    need(n.dlaa != c.dlaa || (n.dlaaSr && !c.dlaaSr && !liveScales), "[dlaa] mode");
+    if (!liveScales) {
         need(n.dlaaRenderScale != c.dlaaRenderScale || n.dlaaOuterRenderScale != c.dlaaOuterRenderScale ||
                  n.dlaaFocusRenderScale != c.dlaaFocusRenderScale,
              "[dlaa] *render_scale");
     } else if (n.dlaa) {
-        c.dlaaRenderScale = n.dlaaSr ? n.dlaaRenderScale : 1.0f;
-        c.dlaaOuterRenderScale = n.dlaaSr ? n.dlaaOuterRenderScale : 1.0f;
-        c.dlaaFocusRenderScale = n.dlaaSr ? n.dlaaFocusRenderScale : 1.0f;
+        c.dlaaRenderScale = n.dlaaRenderScale;
+        c.dlaaOuterRenderScale = n.dlaaOuterRenderScale;
+        c.dlaaFocusRenderScale = n.dlaaFocusRenderScale;
     }
     need(n.mvr != c.mvr, "[mvr] mode");
     need(n.mvrVsPatch != c.mvrVsPatch, "[debug] mvr_vs_patch");

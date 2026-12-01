@@ -49,10 +49,13 @@ void To(Config& c, Key k, int v) {
         case Key::Preset: c.dlaaPreset = v; break;
         case Key::OuterPreset: c.dlaaOuterPreset = v; break;
         case Key::FocusPreset: c.dlaaFocusPreset = v; break;
-        // Render scales only change a game started with DLSS upscaling (as in ReloadConfig).
-        case Key::RenderScale: if (c.dlaaSr) c.dlaaRenderScale = std::clamp(v, 33, 100) / 100.0f; break;
-        case Key::OuterRenderScale: if (c.dlaaSr) c.dlaaOuterRenderScale = std::clamp(v, 33, 100) / 100.0f; break;
-        case Key::FocusRenderScale: if (c.dlaaSr) c.dlaaFocusRenderScale = std::clamp(v, 33, 100) / 100.0f; break;
+        case Key::RenderScale: if (RenderScalesLive(c)) c.dlaaRenderScale = std::clamp(v, 33, 100) / 100.0f; break;
+        case Key::OuterRenderScale:
+            if (RenderScalesLive(c)) c.dlaaOuterRenderScale = std::clamp(v, 33, 100) / 100.0f;
+            break;
+        case Key::FocusRenderScale:
+            if (RenderScalesLive(c)) c.dlaaFocusRenderScale = std::clamp(v, 33, 100) / 100.0f;
+            break;
         case Key::HudDetails: c.fpsHud.details = v != 0; break;
         case Key::HudPosition: c.fpsHud.position = std::clamp(v, 0, (int)hud::kPositions - 1); break;
         case Key::HudGazeFade: c.fpsHud.gazeFade = v != 0; break;
@@ -62,6 +65,10 @@ void To(Config& c, Key k, int v) {
 }
 
 }  // namespace
+
+bool RenderScalesLive(const Config& c) { return c.dlaa && (c.dlaaSr || c.quadMode == QuadMode::Quad); }
+
+bool Upscales(float outer, float focus) { return std::min(outer, focus) < 0.995f; }
 
 int Get(Key k) { return From(Cfg(), k); }
 int Ini(Key k) { return From(IniCfg(), k); }

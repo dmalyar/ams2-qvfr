@@ -383,8 +383,7 @@ void RefreshDlss() {
         v.preset = preset;
         v.mode = DlssModeIndex(s.*scale);
         if (v.mode < 0) v.custom = Fmt("Custom %d%%", (int)std::lround(s.*scale * 100));
-        // A game started with upscaling changes its modes while it runs; one started without needs a restart for them.
-        v.restart = g.game && g.haveStart && !g.start.dlssUpscale &&
+        v.restart = g.game && g.haveStart && !LiveDlssModes(g.start) &&
                     std::lround(g.start.*scale * 100) != std::lround(s.*scale * 100);
         g.dlssViews.push_back(std::move(v));
     };
