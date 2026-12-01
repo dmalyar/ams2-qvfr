@@ -75,7 +75,7 @@ std::atomic<uint64_t> g_viewEvals[kViews];
 uint64_t g_lastViewEvals[kViews] = {};
 bool g_viewLogged[kViews] = {};  // first DLSS evaluation of the view logged
 bool g_keyDown = false;
-bool g_sr = false;  // DLSS SR: [dlaa] mode=dlss (sr.h in stereo, S2 in quad views)
+std::atomic<bool> g_sr{false};  // DLSS SR: [dlaa] mode=dlss (sr.h in stereo), in quad views also from TurnSrOn
 // Displays/cockpit from the game's TAA (ini, read live); not with DLSS SR (the game's TAA would run at the render size)
 // and not with [dlaa] display_pass (the displays pass takes these pixels).
 int CockpitTaaNow() { return g_sr || Cfg().dlaaDisplayPass ? 0 : Cfg().dlaaCockpitTaa; }
@@ -2157,6 +2157,16 @@ void OnFrameStart() {
 }
 
 bool SrWanted() { return g_sr && Wanted(); }
+
+bool EvaluatesNow() {
+    const uint64_t last = g_lastOkFrame.load();
+    return Wanted() && last && g_frame.load() <= last + 2;
+}
+
+void TurnSrOn(float focus, float outer) {
+    g_sr = true;
+    OnSrScalesChanged(focus, outer);
+}
 
 void OnSrScalesChanged(float focus, float outer) {
     Protect("render scales", [&] {

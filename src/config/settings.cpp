@@ -259,10 +259,12 @@ const std::vector<KeyRef>& RestartKeys() {
     return k;
 }
 
+bool LiveDlssModes(const Settings& start) { return start.dlss && (start.quad || start.dlssUpscale); }
+
 std::vector<std::string> ChangedRestartKeys(const IniFile& before, const IniFile& now) {
     std::vector<std::string> out;
-    // A game started with mode=dlss changes its DLSS modes while it runs; only turning DLSS off waits for a restart.
-    const bool liveModes = Read(before).dlssUpscale;
+    // With the DLSS modes live, only turning DLSS off waits for a restart.
+    const bool liveModes = LiveDlssModes(Read(before));
     const bool dlssOn = Read(now).dlss;
     for (const KeyRef& k : RestartKeys()) {
         if (liveModes && !strcmp(k.section, "dlaa") && (strcmp(k.key, "mode") || dlssOn)) continue;

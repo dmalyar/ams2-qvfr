@@ -392,9 +392,16 @@ bool NrFiles() {
 // The row does not change anything in this session (dimmed; its hint says why). NeedNrOuter rows still change.
 bool Unavailable(const Item& it) {
     const Config& c = Cfg();
-    return ((it.need & NeedDlss) && !c.dlaa) || ((it.need & NeedSr) && !c.dlaaSr) ||
+    return ((it.need & NeedDlss) && !c.dlaa) || ((it.need & NeedSr) && !livecfg::RenderScalesLive(c)) ||
            ((it.need & NeedQuad) && !quad::GetInfo().on) || ((it.need & NeedMvr) && !quad::GetInfo().mvrInstalled) ||
            ((it.need & NeedNrFiles) && !NrFiles());
+}
+
+// Some view renders below its size at the scales chosen now.
+bool Upscales() {
+    const Config& c = Cfg();
+    return QuadSession() ? livecfg::Upscales(c.dlaaOuterRenderScale, c.dlaaFocusRenderScale)
+                         : livecfg::Upscales(c.dlaaRenderScale, c.dlaaRenderScale);
 }
 
 // DLSS runs now: on in this game and not switched to the game's TAA (the panel's switch or the [dlaa] key).
@@ -537,7 +544,7 @@ IniEntry IniOf(const Item& it) {
         }
         case Src::HudShow: return {"fps_hud", "enabled", v ? "1" : "0"};
         case Src::NrOn: return {"nr", "mode", v ? "final" : "off"};
-        case Src::DlssOn: return {"dlaa", "mode", v ? (Cfg().dlaaSr ? "dlss" : "dlaa") : "off"};
+        case Src::DlssOn: return {"dlaa", "mode", v ? (Upscales() ? "dlss" : "dlaa") : "off"};
     }
     return {};
 }
@@ -564,12 +571,16 @@ int OptionOf(const Item& it, int v) {
 
 int OptionValue(const Item& it, int k) { return it.values ? it.values[k] : it.min + k; }
 
+bool IsScale(const Item& it) {
+    return it.src == Src::Live &&
+           (it.live == L::RenderScale || it.live == L::OuterRenderScale || it.live == L::FocusRenderScale);
+}
+
 // A Choice's text for a value not among its options (a scale typed into the ini, a model's default).
 std::string OtherText(const Item& it, int v) {
     if (it.live == L::Preset || it.live == L::OuterPreset || it.live == L::FocusPreset)
         return v <= 0 ? "Default" : std::string(1, (char)('A' + v - 1));
-    if (it.live == L::RenderScale || it.live == L::OuterRenderScale || it.live == L::FocusRenderScale)
-        return Fmt("%.0f%%", v);
+    if (IsScale(it)) return Fmt("%.0f%%", v);
     return std::to_string(v);
 }
 
@@ -594,11 +605,25 @@ void Save() {
         return;
     }
     std::string list;
-    for (const Item* it : items) {
-        const IniEntry e = IniOf(*it);
-        if (e.key.empty()) continue;
+    auto set = [&](const IniEntry& e) {
+        if (e.key.empty()) return;
         ini.Set(e.section.c_str(), e.key.c_str(), e.value);
         list += (list.empty() ? "" : ", ") + std::string("[") + e.section + "] " + e.key + "=" + e.value;
+    };
+    bool scales = false;
+    for (const Item* it : items) {
+        scales |= IsScale(*it);
+        set(IniOf(*it));
+    }
+    // A DLSS mode needs [dlaa] mode to match. Without mode=dlss the ini's other scale has no effect and may be an old
+    // one, so it is written too.
+    if (const std::string mode = ini.GetOr("dlaa", "mode", "off"); scales && mode != "off") {
+        const char* want = Upscales() ? "dlss" : "dlaa";
+        if (mode != "dlss")
+            for (const Item& it : Items())
+                if (IsScale(it) && Shown(it) && std::find(items.begin(), items.end(), &it) == items.end())
+                    set(IniOf(it));
+        if (mode != want) set({"dlaa", "mode", want});
     }
     if (!ini.Save(path)) {
         SetStatus("Cannot write qvfr.ini");
@@ -936,7 +961,7 @@ void Side(V& v) {
             v.stats.push_back({!QuadSession() ? "Off" : q.on ? "On, " + c.preset : "Not running", "Quad views"});
             v.stats.push_back({!c.dlaa       ? "Off"
                                : !DlssRuns() ? "Game's TAA"
-                               : c.dlaaSr    ? "Upscaling"
+                               : Upscales()  ? "Upscaling"
                                              : "DLAA",
                                "DLSS"});
             v.preview = Preview();

@@ -82,10 +82,10 @@ Right Ctrl + F2 opens a panel with the settings that work while the game runs. C
 
 - **Rendering** looks like the DLSS page of the settings app. It turns NVIDIA Multi-View Rendering, NVIDIA DLSS
   and NVIDIA DLSS5 on or off, and has the DLSS preset and mode of the focus and the periphery. With DLSS off, the game's
-  own TAA comes back. Multi-View Rendering and DLSS come back on only in a game started with them, and the modes change
-  only in a game started with DLSS upscaling. The right column shows whether quad views run and in which preset, what
-  DLSS does now, and a to-scale preview of the left eye: the outer view and the focus area while you look straight ahead,
-  with the pixels rendered per eye.
+  own TAA comes back. Multi-View Rendering and DLSS come back on only in a game started with them. With quad views off,
+  the modes change only in a game started with DLSS upscaling. The right column shows whether quad views run and in
+  which preset, what DLSS does now, and a to-scale preview of the left eye: the outer view and the focus area while you
+  look straight ahead, with the pixels rendered per eye.
 - **Eye tracking** turns eye tracking and the gaze ring on or off, and sets the time the focus waits when the tracker
   loses your eyes, the focus shift with and without eye tracking, and the transition thickness. The right column shows
   whether the focus follows your gaze.
@@ -129,8 +129,8 @@ file, `nvngx_dlss.dll`, comes with the mod in `x64\qvfr\`.
   With Super Resolution, the game renders fewer pixels and DLSS upscales them to the size of each view. The Super
   Resolution modes are Quality at 67%, Balanced at 58%, Performance at 50% and Ultra performance at 33%. You choose a
   mode under **Focus** for the focus and under **Periphery** for the outer view. With quad views off, you choose one
-  mode for the whole image. If the game started with an upscaling mode, a new mode applies while you drive, with a short
-  hitch. If the game started in DLAA, the first upscaling mode needs a game restart.
+  mode for the whole image. In a game started with DLSS, a new mode applies while you drive, with a short hitch. After a
+  start in DLAA, the first upscaling mode takes a moment longer. With quad views off, it needs a game restart instead.
 - **Preset.** DLSS has five models: F, J, K, L and M. You choose one for the focus, K by default, and one for the outer
   view, F by default.
 - **Exposure.** DLSS measures the exposure itself, which keeps moving cars free of trails at night. With preset K, lights

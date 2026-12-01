@@ -94,6 +94,10 @@ void WriteNr(IniFile& ini, bool on);
 // A hotkey of the Debug card on (`vk`) or off (0). A tester key of the ini on the same key is turned off with it.
 void WriteHotkey(IniFile& ini, const char* sec, const char* key, int vk);
 
+// A game started with these settings changes its DLSS modes while it runs: in quad views whenever DLSS is on, with quad
+// views off only when it started with upscaling.
+bool LiveDlssModes(const Settings& start);
+
 // Keys that only take effect at the next game start (the rest work while the game runs, about 1 s after saving).
 struct KeyRef {
     const char* section;

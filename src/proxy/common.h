@@ -307,8 +307,9 @@ struct Config {
     bool dlaa = false;                // mode=dlaa or dlss (a change needs a restart)
     // mode=dlss (dlaa-plan S1 in stereo, S2 in quad views): the scene renders at a render scale of each view's size into
     // the clones (sr.h, clones.h scene sets) and DLSS Super Resolution scales it to the view's size at the TAA resolve.
-    // Quad views: outer_render_scale and focus_render_scale, each render_scale when absent. mode needs a restart; the
-    // scales are live in a game started with mode=dlss (mode=dlaa then means 1, the SR passes stay).
+    // Quad views: outer_render_scale and focus_render_scale, each render_scale when absent. With mode=dlaa every scale is
+    // 1. Where the scales are live (livecfg::RenderScalesLive) so is the choice between dlaa and dlss, and the SR passes
+    // stay once on. dlaaSr is how the game started.
     bool dlaaSr = false;
     float dlaaRenderScale = 0.67f;
     float dlaaOuterRenderScale = 0.67f;

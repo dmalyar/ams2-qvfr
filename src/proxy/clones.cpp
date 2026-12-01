@@ -170,6 +170,7 @@ uintptr_t g_d3dLo = 0, g_d3dHi = 0;    // module of the D3D11 runtime's object v
 bool g_d3dHooked = false;
 bool g_enabled = false;
 bool g_dirty = false;    // the list of objects or the sizes changed
+bool g_srTurnedOn = false;  // SetSr turned SR on while the game runs: why the list is watched again
 bool g_quietBuild = false;  // the next build follows a live size change: its list is the one already logged
 bool g_swapped = false;  // clones in the engine objects now (set g_cur)
 bool g_inGroup = false;
@@ -3274,8 +3275,10 @@ void OnFrameStart(ID3D11DeviceContext* imm, bool enabled) {
         CheckArraysLocked();
         if (g_gameW && g_d3dLo && (g_dirty || g_phase == Waiting || g_phase == Failed)) {
             const bool wasFailed = g_phase == Failed;
-            if (g_dirty || !wasFailed) ResetLocked(g_phase == Waiting ? "first list" : "list changed");
+            if (g_dirty || !wasFailed)
+                ResetLocked(g_phase == Waiting ? "first list" : g_srTurnedOn ? "DLSS SR turned on" : "list changed");
             g_dirty = false;
+            g_srTurnedOn = false;
         }
         // Issue #10: a target the learning missed was bound in a group with clones.
         if (g_missed) {
@@ -3431,8 +3434,15 @@ void SetStereoSr(bool on) {
 
 void SetSr(bool on) {
     std::lock_guard lock(g_cm);
+    const bool turnedOn = on && !g_sr;
     g_sr = on;
     UpdateWantedLocked();
+    // From scratch, as in a game started with SR: a texture whose flags stayed from the watching without SR would not
+    // count as missed when a scene phase binds it.
+    if (turnedOn && g_phase != Waiting) {
+        g_dirty = true;
+        g_srTurnedOn = true;
+    }
 }
 
 void SetSrActive(bool on) {

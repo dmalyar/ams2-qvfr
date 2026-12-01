@@ -33,6 +33,10 @@ bool FrameJitter(float out[2]);
 void TraceJitter(int calls);
 // DLSS SR (sr.h, [dlaa] mode=dlss in stereo): DLSS can run now, so the scene may render at the render size.
 bool SrWanted();
+// Render thread: DLSS computed the views in the last frames (so a scene at the render size would be scaled up).
+bool EvaluatesNow();
+// Render thread, frame start, quad views in a game started with mode=dlaa: DLSS SR is on from now on, at these scales.
+void TurnSrOn(float focus, float outer);
 // Render thread: DLSS SR's render sizes changed while the game runs: the histories start over, the state names the scales
 // (focus's, or the eye's in stereo, and outer's).
 void OnSrScalesChanged(float focus, float outer);
