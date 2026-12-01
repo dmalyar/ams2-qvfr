@@ -10,7 +10,7 @@ namespace qvfr::hud {
 // frame rate and the GPU and CPU frame times). Head locked at one of four places, kDistanceM from the eyes; gaze_fade
 // (off by default): with eye tracking it fades to kFadedOpacity while the gaze is off it.
 inline constexpr float kDistanceM = 0.49f;
-inline constexpr float kFadedOpacity = 0.2f;
+inline constexpr float kFadedOpacity = 0.1f;
 enum Position { Bottom, Top, Left, Right, kPositions };
 inline const char* const kPositionNames[kPositions] = {"bottom", "top", "left", "right"};
 

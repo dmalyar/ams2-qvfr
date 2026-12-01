@@ -1,6 +1,6 @@
 // The performance overlay ([fps_hud]): head locked below the line of sight. A top bar with the frame rate, its average,
 // the dropped frames and the clock, then a GPU and a CPU column with the frame times, a graph of the last frames each,
-// the load, video memory and memory, and the cost of DLSS and DLSS 5 (perf_data.h). The worker of perf.h draws the
+// the load, video memory and memory, and the cost of DLSS and DLSS5 (perf_data.h). The worker of perf.h draws the
 // picture and publishes it here; two ways show it: our OpenXR API layer's quad layer in VIEW space (path=openxr with
 // openxr_layer=1), otherwise an IVROverlay relative to the headset (fps_hud_vr.cpp).
 // Independent of the game's eye textures, TAA/DLAA and quad view sizes.
@@ -23,9 +23,10 @@ namespace qvfr::hud {
 void Configure(const Settings& s);
 void PollHotkey();  // [fps_hud] modifier + key, edge triggered
 Settings Current();
+void SetEnabled(bool on);  // shown or hidden now, like the hotkey (the settings panel)
 
 inline constexpr uint32_t kWidth = 880, kMaxHeight = 420, kCompactHeight = 60;
-inline constexpr uint32_t kGraphFrames = 49;  // frames in each graph (capsules 5 px wide, every 8 px)
+inline constexpr uint32_t kGraphFrames = 30;  // frames in each graph (capsules 8 px wide, every 13 px)
 inline constexpr uint32_t kAlpha = 0xcc;  // the picture's opacity: 80%, as fpsVR's
 // RGBA8 straight alpha, width x height (width <= kWidth: narrower for the minimal overlay; height <= kMaxHeight); empty
 // when GDI failed. Any one thread at a time.

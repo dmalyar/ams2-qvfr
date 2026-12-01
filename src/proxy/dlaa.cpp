@@ -626,7 +626,7 @@ ID3D11Texture2D* TexOf(ID3D11View* v) {
 }
 
 // ---------------------------------------------------------------- shot-frame measurement
-// In a quad shot frame (right Ctrl + F10) each view's TAA resolve is measured once: luminance of the input color and of
+// In a quad shot frame ([quad] shot_key) each view's TAA resolve is measured once: luminance of the input color and of
 // the output (DLSS or the game's TAA), the brightest input pixels and the stencil bits the game's TAA reads. Shows
 // whether DLSS loses highlight energy (dlaa-plan D4, test 2). Stalls the frame (read back), so only then.
 std::atomic<bool> g_shot{false};
