@@ -82,6 +82,33 @@ body {
 
 .spacer { flex: 1; }
 
+/* The hotkeys of the game, as keys like those of the settings panel in the headset (proxy panel_ui.cpp .hkey). */
+.tip {
+    margin: 16dp 24dp;
+    padding: 12dp;
+    border: 1dp #ffffff14;
+    border-radius: 8dp;
+    background-color: #101011;
+}
+.thead { font-size: 13dp; line-height: 16dp; color: #f0f1f3; }
+.titem { margin-top: 16dp; }
+.keys { display: flex; flex-direction: row; align-items: center; }
+.hkey {
+    display: block;
+    padding: 2dp 9dp;
+    border-width: 1dp 1dp 3dp 1dp;
+    border-color: #ffffff2e;
+    border-radius: 5dp;
+    background-color: #1c1b20;
+    font-family: "Barlow Condensed";
+    font-weight: 600;
+    font-size: 15dp;
+    color: #ffffff;
+}
+.hplus { display: block; margin: 0 6dp; font-family: "Barlow Condensed"; font-weight: 600; font-size: 15dp; color: #6f7380; }
+.tlabel { margin-top: 8dp; font-size: 13dp; line-height: 16dp; color: #a3a7b0; }
+@media (max-height: 770dp) { .tip { display: none; } }  /* a low window keeps the menu and the links */
+
 /* Links above the game status: quieter than the menu. */
 .slink {
     display: flex;
@@ -477,7 +504,7 @@ input.range sliderarrowdec, input.range sliderarrowinc { width: 0; height: 0; }
 .seg button:hover { color: #ffffff; }
 .seg button.on { background-color: #e2231a; color: #ffffff; }
 
-/* DLSS options of the Rendering card: a row of tiles per kind of view, the mode's pixel share as a bar on each tile. */
+/* Options of the DLSS card: a row of tiles per kind of view, the mode's pixel share as a bar on each tile. */
 .dlss { border-top: 1dp #ffffff14; padding: 12dp 0 4dp 0; }
 .dintro { font-size: 13dp; color: #a3a7b0; }
 .dview { padding-top: 16dp; }
@@ -527,6 +554,8 @@ input.range sliderarrowdec, input.range sliderarrowinc { width: 0; height: 0; }
 /* Scrollbar like the game's lists: a dark rectangular track with a red rectangular thumb of the same width, bright only
    under the pointer. */
 scrollbarvertical { width: 8dp; margin: 4dp 4dp 4dp 0; }
+/* The page's bar lies in its right padding and takes no room, so the cards keep their width when it comes and goes. */
+#main > scrollbarvertical { margin-left: -12dp; }
 scrollbarvertical slidertrack { background-color: #ffffff0d; }
 scrollbarvertical sliderbar { background-color: #8c1512; min-height: 30dp; }
 scrollbarvertical sliderbar:hover, scrollbarvertical sliderbar:active { background-color: #e2231a; }

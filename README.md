@@ -46,12 +46,12 @@ to change them.
 
 The settings app is `x64\qvfr\qvfr_config.exe`. It has these pages:
 
-- **Settings** has quad views on or off, the VR API, eye tracking, anti-aliasing with
-  [NVIDIA DLSS](#nvidia-dlaa-and-dlss-super-resolution), the focus position and the debug options. Eye tracking includes
-  the time the focus waits when the tracker loses your eyes, and a switch that shows your gaze and the focus edges in
-  the game.
+- **Settings** has quad views on or off, the VR API, eye tracking, NVIDIA Multi-View Rendering, the focus position and
+  the debug options. Eye tracking includes the time the focus waits when the tracker loses your eyes, and a switch that
+  shows your gaze and the focus edges in the game.
 - **Resolution** shows a to-scale preview of the left eye with the pixels the game renders, the presets and every size.
-- **DLSS5** is there with [NVIDIA DLSS5](#nvidia-dlss5-alpha) on and has its options.
+- **DLSS** has [NVIDIA DLSS](#nvidia-dlaa-and-dlss-super-resolution) and [NVIDIA DLSS5](#nvidia-dlss5-alpha) on or off
+  and their options.
 - **Performance overlay** sets up the performance overlay in the headset (right Ctrl + F3, see below).
 - **Status** lists the problems found at the last game start and what the mod detected, such as the headset, the
   runtime and eye tracking.
@@ -80,7 +80,7 @@ settings app shows them as percentages, the multiplier times 100.
 
 Right Ctrl + F2 opens a panel with the settings that work while the game runs. Changes show at once.
 
-- **Rendering** looks like the Rendering card of the settings app. It turns NVIDIA Multi-View Rendering, NVIDIA DLSS
+- **Rendering** looks like the DLSS page of the settings app. It turns NVIDIA Multi-View Rendering, NVIDIA DLSS
   and NVIDIA DLSS5 on or off, and has the DLSS preset and mode of the focus and the periphery. With DLSS off, the game's
   own TAA comes back. Multi-View Rendering and DLSS come back on only in a game started with them, and the modes change
   only in a game started with DLSS upscaling. The right column shows whether quad views run and in which preset, what
@@ -123,8 +123,8 @@ file, `nvngx_dlss.dll`, comes with the mod in `x64\qvfr\`.
 
 - **Requirements.** You need an NVIDIA RTX graphics card. In the game's graphics options, turn **TAA on and MSAA off**.
   Without them, the game keeps its own anti-aliasing.
-- **Turn it on.** Open the **Settings** page of the settings app, go to **Rendering** and turn on **NVIDIA DLSS**. Then
-  restart the game. DLSS is off by default and starts in the DLAA mode.
+- **Turn it on.** Open the **DLSS** page of the settings app and turn on **NVIDIA DLSS**. Then restart the game.
+  DLSS is off by default and starts in the DLAA mode.
 - **Mode.** DLAA renders at 100% and does not upscale. It gives calmer edges and a sharper image than the game's TAA.
   With Super Resolution, the game renders fewer pixels and DLSS upscales them to the size of each view. The Super
   Resolution modes are Quality at 67%, Balanced at 58%, Performance at 50% and Ultra performance at 33%. You choose a
@@ -153,10 +153,10 @@ on, and turning DLSS off also turns DLSS5 off.
 - **Requirements.** DLSS5 needs everything DLSS needs, and NVIDIA's model `nvngx_dlssnr.dll` in `x64\qvfr\`. The mod
   does not include the model. When the model is missing, the settings app shows a **Download** button under the DLSS5
   switch. You can also download it here: https://github.com/RankFTW/rhi-repo/releases/tag/dlssnr-310.9.16
-- **Turn it on.** Open the **Settings** page of the settings app, go to **Rendering** and turn on **NVIDIA DLSS5**.
-  DLSS5 is off by default. The **DLSS5** page has these options: intensity, style, preset, strength, local tone and
-  structure, auto mask, and how the outer view goes through the model. For the outer view, you choose on or off, the
-  resolution, the area, and evaluation together with the focus or separately.
+- **Turn it on.** Open the **DLSS** page of the settings app and turn on **NVIDIA DLSS5**. DLSS5 is off by default.
+  Its options are in the **DLSS5** card: intensity, style, preset, strength, local tone and structure, auto mask, and how
+  the outer view goes through the model. For the outer view, you choose on or off, the resolution, the area, and
+  evaluation together with the focus or separately.
 - **Tuning in the headset.** With DLSS5 on, the settings in the headset (right Ctrl + F2) have a **DLSS5**
   tab with these options. Its **DLSS5** switch turns DLSS5 off and on again to compare. The tab also shows
   the frame rate, the CPU and GPU frame time, and the cost of DLSS5.

@@ -142,7 +142,7 @@ struct LogLine {
     Rml::String cls, text;  // cls: warn (WARNING lines), note (Note: lines) or empty
 };
 
-// The DLSS options of the Rendering card: one row per kind of view, one tile per mode.
+// The DLSS options of the DLSS page: one row per kind of view, one tile per mode.
 struct DlssViewRow {
     int id = 0;  // DlssView
     Rml::String name, desc, size, preset, custom;
@@ -155,7 +155,7 @@ struct DlssModeRow {
 };
 
 constexpr size_t kLogLines = 400;  // the Log page shows the end of the log
-// Pages by `page` in main.rml: 0 Settings, 1 Resolution, 2 Status, 3 Files, 4 Log, 5 Performance overlay, 6 DLSS5.
+// Pages by `page` in main.rml: 0 Settings, 1 Resolution, 2 Status, 3 Files, 4 Log, 5 Performance overlay, 6 DLSS.
 constexpr int kPages = 7;
 
 struct App {
@@ -957,10 +957,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     for (bool running = true, onLog = false; running;) {
         running = Backend::ProcessEvents(ctx, nullptr, true);
         Poll();
-        if (g.page == 6 && !g.s.nr) {  // DLSS5 turned off (the ini, a reset): its page is gone
-            g.page = 0;
-            Dirty();
-        }
         if (g.page == 4 && !onLog) g.scrollLog = true;  // opening the Log page shows the end
         onLog = g.page == 4;
         const bool switched = g.page != shownPage && main;

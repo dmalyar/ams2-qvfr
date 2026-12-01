@@ -74,7 +74,7 @@ int RunSelfTest(const fs::path& dir) {
         Expect(Read(d).dlss && !Read(d).dlssUpscale && ch.size() == 1 && ch[0] == "NVIDIA DLSS", "DLAA on needs a restart");
     }
     {
-        // The DLSS options of the Rendering card, in quad views.
+        // The DLSS options of the DLSS page, in quad views.
         IniFile d = ini;
         WriteDlss(d, true);
         Settings n = Read(d);

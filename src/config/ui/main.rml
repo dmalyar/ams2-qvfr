@@ -18,12 +18,23 @@
         </div>
         <div class="nav" data-class-active="page == 0" data-event-click="page = 0"><span class="icon"></span><span class="ntext">Settings</span></div>
         <div class="nav" data-class-active="page == 1" data-event-click="page = 1"><span class="icon"></span><span class="ntext">Resolution</span></div>
-        <div class="nav" data-if="nr" data-class-active="page == 6" data-event-click="page = 6"><span class="icon"></span><span class="ntext">DLSS5</span></div>
+        <div class="nav" data-class-active="page == 6" data-event-click="page = 6"><span class="icon"></span><span class="ntext">DLSS</span></div>
         <div class="nav" data-class-active="page == 5" data-event-click="page = 5"><span class="icon"></span><span class="ntext">Performance overlay</span></div>
         <div class="nav" data-class-active="page == 2" data-event-click="page = 2"><span class="icon"></span><span class="ntext">Status</span></div>
         <div class="nav" data-class-active="page == 3" data-event-click="page = 3"><span class="icon"></span><span class="ntext">Files</span></div>
         <div class="nav" data-class-active="page == 4" data-event-click="page = 4"><span class="icon"></span><span class="ntext">Log</span></div>
         <div class="spacer"/>
+        <div class="tip">
+            <div class="thead">Tip: in the game</div>
+            <div class="titem">
+                <div class="keys"><span class="hkey">Right Ctrl</span><span class="hplus">+</span><span class="hkey">F2</span></div>
+                <div class="tlabel">Settings in the headset</div>
+            </div>
+            <div class="titem" data-if="fps_hotkey">
+                <div class="keys"><span class="hkey">Right Ctrl</span><span class="hplus">+</span><span class="hkey">F3</span></div>
+                <div class="tlabel">Performance overlay</div>
+            </div>
+        </div>
         <div class="slink" data-event-click="open_url('github')"><span class="icon"></span><span class="ltext">GitHub</span></div>
         <div class="slink" data-event-click="open_url('youtube')"><span class="icon"></span><span class="ltext">Subscribe to my YouTube channel</span></div>
         <div class="game" data-class-on="game">
@@ -176,63 +187,6 @@
                         <div class="control">
                             <div class="switch"><input type="checkbox" data-checked="mvr"/><div class="knob"/></div>
                         </div>
-                    </div>
-                    <div class="banner gaze-warn" data-if="dlss &amp;&amp; !dlss_dll">
-                        <span class="banner-title">nvngx_dlss.dll is missing in x64\qvfr.</span>
-                        NVIDIA DLSS cannot start without it, so the game's own TAA stays. Unpack the mod's zip again.
-                    </div>
-                    <div class="banner gaze-warn" data-if="dlss &amp;&amp; game_taa_off">
-                        <span class="banner-title">TAA was off in the game at its last start ({{ log_when }}).</span>
-                        NVIDIA DLSS replaces the game's TAA: choose TAA in the game's graphics options.
-                    </div>
-                    <div class="row">
-                        <div class="label">
-                            <div class="name">NVIDIA DLSS <span class="tag" data-if="rs_dlss">Game restart needed</span></div>
-                            <div class="desc">Replaces the game's TAA. NVIDIA RTX graphics cards only. Needs TAA on in the game.</div>
-                        </div>
-                        <div class="control">
-                            <div class="switch"><input type="checkbox" data-checked="dlss"/><div class="knob"/></div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="label">
-                            <div class="name">NVIDIA DLSS5 <span class="tag" data-if="rs_nr">Game restart needed</span></div>
-                            <div class="desc">NVIDIA's model reworks the light and materials of the finished image. Turns NVIDIA DLSS on. NVIDIA RTX only. Tune it on the DLSS5 page, or in the headset with right Ctrl + F2</div>
-                        </div>
-                        <div class="control">
-                            <div class="switch"><input type="checkbox" data-checked="nr"/><div class="knob"/></div>
-                        </div>
-                    </div>
-                    <div class="banner gaze-warn withbtn" data-if="nr &amp;&amp; !nr_files">
-                        <span class="btext"><span class="banner-title">{{ nr_missing }} missing in x64\qvfr.</span>DLSS5 cannot start. <span data-if="!nr_model">The mod does not include NVIDIA's DLSS5 model: download nvngx_dlssnr.dll and put it in x64\qvfr.</span><span data-if="nr_model">Install the mod again.</span></span>
-                        <button class="primary" data-if="!nr_model" data-event-click="open_url('dlssnr')">Download</button>
-                    </div>
-                    <div class="dlss" data-if="dlss">
-                        <div class="dintro">Preset is the DLSS model. F (periphery default) costs about half of K. K (focus default) is light on the GPU. M shows less ghosting behind mirrors and cars, but costs much more.</div>
-                        <div class="dview" data-for="v : dlss_views">
-                            <div class="dhead">
-                                <div class="dtitle">
-                                    <span class="dname">{{ v.name }}</span><span class="ddesc">{{ v.desc }}</span><span class="tag" data-if="v.restart">Game restart needed</span>
-                                </div>
-                                <span class="dlabel">Preset</span>
-                                <div class="seg small">
-                                    <button data-class-on="v.preset == 'f'" data-event-click="dlss_preset(v.id, 'f')">F</button>
-                                    <button data-class-on="v.preset == 'j'" data-event-click="dlss_preset(v.id, 'j')">J</button>
-                                    <button data-class-on="v.preset == 'k'" data-event-click="dlss_preset(v.id, 'k')">K</button>
-                                    <button data-class-on="v.preset == 'l'" data-event-click="dlss_preset(v.id, 'l')">L</button>
-                                    <button data-class-on="v.preset == 'm'" data-event-click="dlss_preset(v.id, 'm')">M</button>
-                                </div>
-                            </div>
-                            <div class="tiles">
-                                <div class="tile" data-for="m, i : dlss_modes" data-class-on="v.mode == i" data-event-click="dlss_mode(v.id, i)">
-                                    <div class="tname">{{ m.name }}</div>
-                                    <div class="tvalue"><span class="num">{{ m.pct }}</span><span class="unit">%</span></div>
-                                    <div class="tbar"><div class="tfill" data-style-width="m.bar"/></div>
-                                </div>
-                            </div>
-                            <div class="dsize"><span class="dcustom" data-if="v.mode &lt; 0">{{ v.custom }}</span><span class="dpx">{{ v.size }}</span></div>
-                        </div>
-                        <div class="dtotal"><span class="num">{{ dlss_mpx }}</span><span class="unit">Mpx</span><span class="dnote">rendered per eye, {{ dlss_full_mpx }} Mpx without upscaling</span></div>
                     </div>
                 </div>
             </div>
@@ -488,13 +442,76 @@
 
         </div>
 
-        <!-- ============================================================ DLSS5 -->
+        <!-- ============================================================ DLSS -->
         <div data-if="page == 6">
-            <h1>DLSS5</h1>
-            <p class="lead">Changes save automatically and show in the game within a second.</p>
+            <h1>DLSS</h1>
+            <p class="lead">Changes save automatically and most take effect within a second, even while you drive.</p>
 
             <div class="card">
-                <div class="chead"><span class="ctitle">Tuning</span><span class="icon"></span></div>
+                <div class="chead"><span class="ctitle">DLSS</span><span class="icon"></span></div>
+                <div class="cbody">
+                    <div class="banner gaze-warn" data-if="dlss &amp;&amp; !dlss_dll">
+                        <span class="banner-title">nvngx_dlss.dll is missing in x64\qvfr.</span>
+                        NVIDIA DLSS cannot start without it, so the game's own TAA stays. Unpack the mod's zip again.
+                    </div>
+                    <div class="banner gaze-warn" data-if="dlss &amp;&amp; game_taa_off">
+                        <span class="banner-title">TAA was off in the game at its last start ({{ log_when }}).</span>
+                        NVIDIA DLSS replaces the game's TAA: choose TAA in the game's graphics options.
+                    </div>
+                    <div class="row">
+                        <div class="label">
+                            <div class="name">NVIDIA DLSS <span class="tag" data-if="rs_dlss">Game restart needed</span></div>
+                            <div class="desc">Replaces the game's TAA. NVIDIA RTX graphics cards only. Needs TAA on in the game.</div>
+                        </div>
+                        <div class="control">
+                            <div class="switch"><input type="checkbox" data-checked="dlss"/><div class="knob"/></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label">
+                            <div class="name">NVIDIA DLSS5 <span class="tag" data-if="rs_nr">Game restart needed</span></div>
+                            <div class="desc">NVIDIA's model reworks the light and materials of the finished image. Turns NVIDIA DLSS on. NVIDIA RTX only. Tune it below, or in the headset with right Ctrl + F2</div>
+                        </div>
+                        <div class="control">
+                            <div class="switch"><input type="checkbox" data-checked="nr"/><div class="knob"/></div>
+                        </div>
+                    </div>
+                    <div class="banner gaze-warn withbtn" data-if="nr &amp;&amp; !nr_files">
+                        <span class="btext"><span class="banner-title">{{ nr_missing }} missing in x64\qvfr.</span>DLSS5 cannot start. <span data-if="!nr_model">The mod does not include NVIDIA's DLSS5 model: download nvngx_dlssnr.dll and put it in x64\qvfr.</span><span data-if="nr_model">Install the mod again.</span></span>
+                        <button class="primary" data-if="!nr_model" data-event-click="open_url('dlssnr')">Download</button>
+                    </div>
+                    <div class="dlss" data-if="dlss">
+                        <div class="dintro">Preset is the DLSS model. F (periphery default) costs about half of K. K (focus default) is light on the GPU. M shows less ghosting behind mirrors and cars, but costs much more.</div>
+                        <div class="dview" data-for="v : dlss_views">
+                            <div class="dhead">
+                                <div class="dtitle">
+                                    <span class="dname">{{ v.name }}</span><span class="ddesc">{{ v.desc }}</span><span class="tag" data-if="v.restart">Game restart needed</span>
+                                </div>
+                                <span class="dlabel">Preset</span>
+                                <div class="seg small">
+                                    <button data-class-on="v.preset == 'f'" data-event-click="dlss_preset(v.id, 'f')">F</button>
+                                    <button data-class-on="v.preset == 'j'" data-event-click="dlss_preset(v.id, 'j')">J</button>
+                                    <button data-class-on="v.preset == 'k'" data-event-click="dlss_preset(v.id, 'k')">K</button>
+                                    <button data-class-on="v.preset == 'l'" data-event-click="dlss_preset(v.id, 'l')">L</button>
+                                    <button data-class-on="v.preset == 'm'" data-event-click="dlss_preset(v.id, 'm')">M</button>
+                                </div>
+                            </div>
+                            <div class="tiles">
+                                <div class="tile" data-for="m, i : dlss_modes" data-class-on="v.mode == i" data-event-click="dlss_mode(v.id, i)">
+                                    <div class="tname">{{ m.name }}</div>
+                                    <div class="tvalue"><span class="num">{{ m.pct }}</span><span class="unit">%</span></div>
+                                    <div class="tbar"><div class="tfill" data-style-width="m.bar"/></div>
+                                </div>
+                            </div>
+                            <div class="dsize"><span class="dcustom" data-if="v.mode &lt; 0">{{ v.custom }}</span><span class="dpx">{{ v.size }}</span></div>
+                        </div>
+                        <div class="dtotal"><span class="num">{{ dlss_mpx }}</span><span class="unit">Mpx</span><span class="dnote">rendered per eye, {{ dlss_full_mpx }} Mpx without upscaling</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-if="nr">
+                <div class="chead"><span class="ctitle">DLSS5</span><span class="icon"></span></div>
                 <div class="cbody">
                     <div class="row">
                         <div class="label">
