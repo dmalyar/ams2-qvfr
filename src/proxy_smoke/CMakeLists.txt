@@ -21,3 +21,6 @@ if(EXISTS ${QVFR_SMOKE_DLSS_SDK}/include/nvsdk_ngx.h)
   set_source_files_properties(../proxy/nr_bridge.cpp PROPERTIES COMPILE_DEFINITIONS QVFR_HAVE_NGX_HEADERS)
   target_include_directories(qvfr_proxy_smoke SYSTEM PRIVATE ${QVFR_SMOKE_DLSS_SDK}/include)
 endif()
+
+# Compile-time executable identity regression checks (no game or headset required).
+target_sources(qvfr_proxy_smoke PRIVATE exe_compat_smoke.cpp)

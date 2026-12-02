@@ -12,6 +12,7 @@
 
 #include "common.h"
 #include "diag.h"
+#include "exe_compat.h"
 #include "sysinfo.h"
 
 namespace qvfr::hooks {
@@ -34,17 +35,10 @@ const AnchorDef kAnchors[] = {
 };
 static_assert(sizeof(kAnchors) / sizeof(kAnchors[0]) == (size_t)Anchor::Count);
 
-struct ExeDef {
-    const char* file;
-    const char* sha256;
-    uint64_t size;
-};
-const ExeDef kExe =
-#define QVFR_ANCHOR_EXE(file, sha, size) {file, sha, size};
-#define QVFR_ANCHOR(id, rva, desc, pattern)
-#include "generated/anchors_ams2avx.inc"
-#undef QVFR_ANCHOR
-#undef QVFR_ANCHOR_EXE
+using exe_compat::Build;
+using exe_compat::kExperimentalExe;
+using exe_compat::kReferenceExe;
+const auto& kExe = kReferenceExe;
 
 std::once_flag g_once;
 bool g_mhOk = false;
@@ -114,9 +108,10 @@ void IdentifyExe() {
                      file.c_str(), kExe.file);
         return;
     }
-    if (ec || size != kExe.size) {
-        Log("Hooks: %s (%llu B) is not the supported %s (%llu B); engine hooks off", file.c_str(),
-            (unsigned long long)size, kExe.file, (unsigned long long)kExe.size);
+    if (ec || !exe_compat::IsKnownSize(size)) {
+        Log("Hooks: %s (%llu B) does not match an allowlisted size (%llu B reference, %llu B experimental); engine hooks off",
+            file.c_str(), (unsigned long long)size, (unsigned long long)kExe.size,
+            (unsigned long long)kExperimentalExe.size);
         diag::Set("Game", file + " of an unsupported build (" + std::to_string(size) + " B): quad views off");
         diag::Report(diag::Level::Serious, "exe-build",
                      "This %s build (%llu B) is not the one this mod version supports, probably after a game update. "
@@ -126,15 +121,20 @@ void IdentifyExe() {
     }
     double t0 = NowMs();
     std::string sha = sysinfo::HashFile(path, BCRYPT_SHA256_ALGORITHM);
-    if (sha != kExe.sha256) {
-        Log("Hooks: %s SHA256 %s differs from the supported build %s (game update?); engine hooks off", file.c_str(),
-            sha.c_str(), kExe.sha256);
+    const Build build = exe_compat::MatchBuild(size, sha);
+    if (build == Build::Unsupported) {
+        Log("Hooks: %s size/SHA256 pair (%llu B, %s) does not match either allowlisted build; engine hooks off",
+            file.c_str(), (unsigned long long)size, sha.c_str());
         diag::Set("Game", file + " of an unsupported build (SHA256 " + sha.substr(0, 8) + "...): quad views off");
         diag::Report(diag::Level::Serious, "exe-build",
-                     "This %s build (SHA256 %.8s...) is not the one this mod version supports (%.8s...), probably after "
+                     "This %s build (SHA256 %.8s...) does not match an allowlisted executable identity, probably after "
                      "a game update. Quad views are off and the game renders as without the mod; look for a mod update.",
-                     file.c_str(), sha.c_str(), kExe.sha256);
+                     file.c_str(), sha.c_str());
         return;
+    }
+    if (build == Build::Experimental) {
+        Log("Hooks: experimental executable identity matched; checking all %zu original anchors in memory",
+            std::size(kAnchors));
     }
     int bad = 0;
     for (const AnchorDef& a : kAnchors)
@@ -149,7 +149,13 @@ void IdentifyExe() {
         return;
     }
     g_engine = true;
-    diag::Set("Game", file + ", supported build (SHA256 " + sha.substr(0, 8) + "...)");
+    if (build == Build::Experimental) {
+        diag::Set("Game", file + ", experimental build (SHA256 " + sha.substr(0, 8) +
+                              "...), anchors match; runtime compatibility unverified");
+        Log("Hooks: experimental build passed the anchor gate; runtime compatibility is not established by anchor checks alone");
+    } else {
+        diag::Set("Game", file + ", supported build (SHA256 " + sha.substr(0, 8) + "...)");
+    }
     Log("Hooks: %s build matches (SHA256 checked in %.0f ms), all %zu anchors match, engine hooks available", file.c_str(),
         NowMs() - t0, std::size(kAnchors));
 }
