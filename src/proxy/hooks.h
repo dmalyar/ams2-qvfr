@@ -1,6 +1,6 @@
 // Engine hooks: identifies the game exe, checks the anchors (RVA + expected bytes) and installs MinHook hooks.
-// Only the reference build of AMS2AVX.exe (SHA256 in generated/anchors_ams2avx.inc) is supported: on any other exe
-// the engine anchors stay unavailable and nothing in the game is hooked. Hooks at other addresses (D3D11) work anywhere.
+// Only exact allowlisted AMS2AVX.exe identities (exe_compat.h) can proceed to the in-memory anchor gate.
+// On other exes or any anchor failure, engine anchors stay unavailable. D3D11 hooks work independently.
 #pragma once
 
 #include <cstdint>

@@ -10,6 +10,32 @@ You get a sharp image where you look and render far fewer pixels, so you have he
 
 On NVIDIA RTX graphics cards the mod can also replace the game's TAA with NVIDIA DLSS (DLAA or Super Resolution).
 
+## Experimental fork: exact AMS2 1.6.9.96 executable identity
+
+This fork adds one narrowly scoped, **unverified** executable identity alongside the original upstream identity:
+
+- File: `AMS2AVX.exe`
+- Size: `42980864` bytes
+- SHA256: `2a655d454e17e910a880cb68cd70786eec714228681d0ea0d0578a0fd67ae466`
+
+Both file size and SHA256 must match the same identity. All 40 original in-memory anchor checks still run before enabling
+engine hooks. Any failed anchor disables quad views. Matching anchors do not prove all game internals are compatible;
+test only in an offline practice session first. This does not modify the game executable, eye tracking driver, or settings.
+
+**Experimental installation (existing QVFR 0.6.0 users):** download the successful Windows Build artifact from this fork's
+[Actions](https://github.com/dmalyar/ams2-qvfr/actions), unzip the outer artifact and the contained release ZIP, and close
+AMS2. Back up your existing `x64/openvr_api.dll`, `x64/qvfr/proxy/openvr_api.dll` and `x64/qvfr/qvfr.ini` outside
+the game folder. Copy only the two identically built proxy DLLs from the ZIP into the corresponding locations in your
+existing installation. The spare copy is required so the GUI's Repair doesn't restore the previous build. Do not copy
+the backend DLLs. Preserve your Quality preset and the existing OpenXR runtime.
+
+In the next QVFR log, look for `experimental executable identity matched`, followed by
+`all 40 anchors match, engine hooks available`. If any anchor fails, stop and send the new log; do not bypass the anchor
+gate or assume eye tracking works. If it passes, test gaze tracking in offline practice. If the game crashes or renders
+incorrectly, stop and restore both backed-up DLLs. Steam file verification can also restore the stock Valve DLL.
+
+This is a noncommercial personal test build, not an upstream release or a validated compatibility claim.
+
 ## Install
 
 1. Download `ams2-qvfr-<version>.zip` of the latest release from
