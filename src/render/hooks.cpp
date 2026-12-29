@@ -16,6 +16,7 @@
 #include "common.h"
 #include "context_hooks.h"
 #include "diag.h"
+#include "exe_compat.h"
 #include "sysinfo.h"
 
 namespace qvfr::hooks {
@@ -379,6 +380,22 @@ void ScanValues(const std::string& file, const resolve::KnownBuild* known, const
                  file.c_str(), why, off.empty() ? "" : "; off: ", off.c_str());
 }
 
+// Keep the fork's original in-memory checks before the upstream resolver.
+bool CheckExperimentalAnchors(size_t imageSize) {
+    int bad = 0;
+    for (const auto& a : exe_compat::kAnchors) {
+        const size_t n = exe_compat::ByteCount(a.pattern);
+        std::vector<uint8_t> bytes(n);
+        if (a.rva > imageSize || n > imageSize - a.rva ||
+            !TryRead(reinterpret_cast<const void*>(g_base + a.rva), bytes.data(), n) ||
+            !exe_compat::Matches(a.pattern, bytes.data(), n)) {
+            Log("Hooks: anchor %s (RVA 0x%X) is unreadable or does not match", a.name, a.rva);
+            ++bad;
+        }
+    }
+    return bad == 0;
+}
+
 void IdentifyExe() {
     wchar_t exe[MAX_PATH] = {};
     GetModuleFileNameW(nullptr, exe, MAX_PATH);
@@ -396,6 +413,21 @@ void IdentifyExe() {
     Log("Resolve: %s version %s, %llu B, PE TimeDateStamp 0x%08X, SHA256 %s (%s)", file.c_str(),
         version.empty() ? "?" : version.c_str(), (unsigned long long)size, (unsigned)nt->FileHeader.TimeDateStamp,
         g_sha.c_str(), known ? "a build in the mod's table" : "not in the mod's table");
+    const auto identity = exe_compat::Identify(_stricmp(file.c_str(), "AMS2AVX.exe") == 0 && !ec, size, g_sha);
+    if (identity != exe_compat::Build::Other) {
+        if (identity == exe_compat::Build::Experimental)
+            Log("Hooks: experimental executable identity matched (AMS2 1.6.9.96)");
+        if (identity == exe_compat::Build::Invalid || !CheckExperimentalAnchors(nt->OptionalHeader.SizeOfImage)) {
+            g_offWhy = identity == exe_compat::Build::Invalid ? "experimental executable name or size mismatch"
+                                                             : "experimental executable anchor check failed";
+            Log("Hooks: %s; engine hooks off", g_offWhy.c_str());
+            diag::Set("Game", file + ": " + g_offWhy + ", quad views off");
+            diag::Report(diag::Level::Serious, "exe-build", "%s: %s. Quad views are off.", file.c_str(),
+                         g_offWhy.c_str());
+            return;
+        }
+        Log("Hooks: all %zu anchors match, continuing with the standard resolver", std::size(exe_compat::kAnchors));
+    }
     g_state = ModuleDir() / L"qvfr" / L"unverified_builds.ini";
 
     std::string failList = Cfg().resolveFail;

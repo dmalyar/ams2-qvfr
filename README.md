@@ -25,6 +25,39 @@ That gives you headroom for higher settings or a steadier frame rate.
 > **This tool will always be free and open source, with no subscriptions, memberships or donations.
 You can support the project by testing and sending logs.**
 
+## Personal fork for AMS2 1.6.9.96
+
+This fork keeps an extra check for the reported `AMS2AVX.exe` (42,980,864 bytes,
+SHA256 `2a655d454e17e910a880cb68cd70786eec714228681d0ea0d0578a0fd67ae466`).
+For that hash, the filename, size and all 40 original memory patterns must match before the normal resolver runs.
+Other hashes follow upstream's resolver. The experimental build has no hard-coded address table.
+Compatibility on a real headset still needs testing.
+
+### Build and update the standalone mod on Windows
+
+Use PowerShell 7 with Visual Studio 2022 C++ x64 tools, a Windows SDK, CMake 3.28+ and Ninja.
+From a clean checkout of this fork, run each command in order and stop on any error.
+
+```powershell
+.\tools\fetch_dlss_sdk.ps1
+.\tools\fetch_fsr_sdk.ps1
+.\build.ps1 -Config Release -Reconfigure
+.\build\bin\Release\qvfr_proxy_smoke.exe --resolve-match
+.\tools\package.ps1
+```
+
+1. Close AMS2 and the settings app. Open the game folder from Steam. Back up `x64\openvr_api.dll` and the
+   entire `x64\qvfr` folder outside the game folder. Keep your original Valve or OpenComposite backup separate.
+2. Extract this build's **standalone** `dist\ams2-qvfr-<version>.zip` into the folder containing `AMS2.exe`,
+   merging `x64` and overwriting the packaged files. The archive omits `qvfr.ini`. Keep your existing VR runtime.
+   Use the whole package when upgrading from 0.6.0. Upstream downloads and the in-app updater can replace this build.
+3. Try offline practice first. Check the newest log in `x64\qvfr\logs`. For the exact hash above, look for
+   `experimental executable identity matched` and `all 40 anchors match`. Then check for `engine hooks available`
+   or `Resolve: modules: core on`. Stop on a failed check or rendering problems.
+4. To roll back, close the game and settings app, move the new `x64\qvfr` folder aside and restore both backups.
+
+The following sections describe upstream releases.
+
 ## Install
 
 1. Download `ams2-qvfr-<version>.zip` of the latest release from
